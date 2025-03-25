@@ -57,10 +57,7 @@ frontend_deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H 192.168.75.80 >> ~/.ssh/known_hosts
   script:
-    # Copy the built frontend files to the VM
     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r frontend/out/* gitlabci@192.168.75.80:/opt/front/
-    
-    # Restart Nginx to apply changes
-    - ssh -o StrictHostKeyChecking=no -i $CI_SSH_KEY gitlabci@192.168.75.80 "sudo systemctl restart nginx && echo 'Frontend deployed and Nginx restarted at $(date)' > /opt/front/deploy.log"
+
   dependencies:
     - frontend_build
