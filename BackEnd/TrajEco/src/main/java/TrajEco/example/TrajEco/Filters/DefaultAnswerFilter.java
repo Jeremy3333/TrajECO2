@@ -11,7 +11,7 @@ public class DefaultAnswerFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException, java.io.IOException {
         if (response.getContentType() == null) {
-            response.setContentType("application/json");
+            //response.setContentType("application/json");
         }
         chain.doFilter(request, response);
     }
