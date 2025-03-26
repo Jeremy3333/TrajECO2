@@ -58,9 +58,6 @@ frontend_deploy:
     - ssh-keyscan -H 192.168.75.80 >> ~/.ssh/known_hosts
   script:
     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r frontend/out/* gitlabci@192.168.75.80:/opt/front/
-    - ssh -o StrictHostKeyChecking=no -i $CI_SSH_KEY gitlabci@192.168.75.80 "systemctl restart nginx && echo 'Frontend deployed and Nginx restarted at $(date)' > /opt/front/deploy.log"
-
-
 
   dependencies:
     - frontend_build
