@@ -1,55 +1,48 @@
-import { cn } from "@/app/lib/utils";
-import { SelectProps } from "@/app/types/form";
-import { useFormContext } from "react-hook-form";
+"use client";
 
-const Select: React.FC<SelectProps> = ({
-  label,
-  id,
-  options,
-  className,
-  errorMessage,
-  ...props
-}) => {
-  const { register } = useFormContext();
+import { ControllerRenderProps } from "react-hook-form";
+import { FormControl } from "@/app/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/app/components/ui/select";
 
-  return (
-    <div className='mb-4'>
-      {label && (
-        <label
-          htmlFor={id}
-          className='block text-sm font-medium text-gray-700 dark:text-gray-300'
-        >
-          {label}
-        </label>
-      )}
-      <select
-        id={id}
-        className={cn(
-          "mt-1 p-2 border rounded-md w-full appearance-none",
-          "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900",
-          "focus:outline-none focus:ring-2 focus:ring-blue-500", 
-          "dark:text-white",
-          errorMessage && "border-red-500 focus:ring-red-500",
-          className || ""
-        )}
-        {...register(id)}
-        {...props}
-      >
-        {options.map((option) => (
-          <option
-            key={option.value}
-            value={option.value}
-            className='dark:bg-gray-700'
-          >
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {errorMessage && (
-        <p className='text-red-500 text-xs mt-1'>{errorMessage}</p>
-      )}
-    </div>
-  );
+type SelectProps = {
+  field: ControllerRenderProps<any>;
+  options: Array<{ label: string; value: string }>;
+  defaultValue?: string;
+  readOnly?: boolean;
 };
 
-export default Select;
+export function MySelect({
+  field,
+  options,
+  defaultValue,
+  readOnly,
+}: SelectProps) {
+  console.log("field: ", field);
+  return (
+    <Select
+      {...field}
+      onValueChange={field.onChange}
+      defaultValue={defaultValue}
+      disabled={field.disabled || readOnly}
+    >
+      <FormControl>
+        <SelectTrigger>
+          <SelectValue placeholder={"Select an item"} />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent>
+        {options.map((option, idx) => (
+          <SelectItem key={idx} value={option.value.toString()}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
