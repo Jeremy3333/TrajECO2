@@ -9,6 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloWorld {
     @GetMapping(value = "")
     public String helloWorld() {
-        return "Hello, World! Ici c'est Trajeco Ma gueule";
+        return "Hello, World! yeah";
     }
 }
