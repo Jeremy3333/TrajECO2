@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { useFormContext, ControllerRenderProps } from "react-hook-form";
-import { IFormField } from "@/app/types/form";
 import MyInput from "./MyInput";
 import FileInput from "./FileInput";
 import { MySelect } from "./Select";

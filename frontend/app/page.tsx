@@ -15,8 +15,7 @@ export default function Home() {
   }
 
   return (
-    <div className='w-full h-screen flex justify-center items-center'>
-      <h3 className='text-xl font-bold'>Welcome to Trajeeco</h3>
+    <div className='w-full h-screen flex flex-col justify-center items-center'>
       <FormRenderer
         validationSchema={validationSchema}
         fields={[
