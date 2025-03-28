@@ -3,8 +3,10 @@ import { z } from "zod";
 import FormRenderer from "./components/forms/FormRenderer";
 
 const validationSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(2, "Nom est requis"),
   email: z.string().email("Invalid email address"),
+  phone: z.string().optional(),
+  address: z.string().optional(),
 });
 
 type FormData = z.infer<typeof validationSchema>;
@@ -21,7 +23,7 @@ export default function Home() {
         fields={[
           {
             name: "name",
-            label: "Name",
+            label: "Nom ss",
             type: "text",
           },
           {
@@ -29,16 +31,25 @@ export default function Home() {
             label: "Email",
             type: "email",
           },
+          {
+            name: "phone",
+            label: "Phone",
+            type: "text",
+          },
+          {
+            name: "address",
+            label: "Addresse ",
+            type: "text",
+          },
         ]}
         handleFormSubmit={handleFormSubmit}
         initialValues={{
-          name: "",
+          name: "ss",
           email: "",
         }}
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}
-        secondaryAction={null}
         updating={false}
       />
     </div>

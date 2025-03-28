@@ -1,13 +1,11 @@
 "use client";
 
-import { PlaneTakeoff } from "lucide-react";
 import Loading from "../common/Loading";
-import { useMemo } from "react";
 import { cn } from "@/app/lib/utils";
 import { Button } from "../ui/button";
 
 const SubmitButton = ({
-  title = "Submit",
+  title = "Envoyer",
   disabled = false,
   hidden = false,
   loading = false,
@@ -26,8 +24,6 @@ const SubmitButton = ({
 }) => {
   if (hidden) return null;
 
-
-
   return (
     <Button
       className={cn(
@@ -39,12 +35,9 @@ const SubmitButton = ({
         className
       )}
       disabled={disabled}
-      type="submit"
+      type='submit'
     >
-      <span className="flex items-center gap-2">
-        Envoyer
-        <PlaneTakeoff className="text-xs opacity-70 transition-all group-hover:translate-x-1 group-hover:-translate-y-1" />
-      </span>
+      <span className='flex items-center gap-2'>{title}</span>
       {loading && <Loading />}
     </Button>
   );

@@ -42,3 +42,16 @@ export interface IFormProps<T> {
   children: ReactNode;
   defaultValues?: DefaultValues<T>;
 }
+
+
+export type IFormField = {
+  type: "text" | "email" | "password" | "select" | "textarea" | "file" | "checkbox" | "radio";
+  label: string;
+  name: string;
+  placeholder?: string;
+  options?: { label: string; value: string }[];
+  required?: boolean;
+  defaultValue?: string;
+  className?: string;
+  [key: string]: unknown;
+}

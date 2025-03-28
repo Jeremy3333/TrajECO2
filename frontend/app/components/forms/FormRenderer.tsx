@@ -18,7 +18,6 @@ function FormRenderer<T extends z.ZodType>({
   handleFormSubmit,
   updating = false,
   className = "",
-  secondaryAction = null,
   hasGridLayout = false,
 }: {
   fields: Fields;
@@ -27,7 +26,6 @@ function FormRenderer<T extends z.ZodType>({
   readOnly?: boolean;
   className?: string;
   handleFormSubmit: (data: z.infer<T>) => Promise<void>;
-  secondaryAction?: ((data: z.infer<T>) => Promise<void>) | null;
   updating?: boolean;
   hasGridLayout?: boolean;
 }) {

@@ -4,8 +4,9 @@ import { useFormContext, ControllerRenderProps } from "react-hook-form";
 import MyInput from "./MyInput";
 import FileInput from "./FileInput";
 import { MySelect } from "./Select";
-import { TextAreaField } from "./TextField";
+import { TextAreaField, TextField } from "./TextField";
 import { OTPInput } from "./OTPInput";
+import { IFormField } from "@/app/types/form";
 
 
 const mapper = {
@@ -17,7 +18,7 @@ const mapper = {
   textarea: TextAreaField,
   select: MySelect,
   file: FileInput,
-  checkbox: MyInput,
+  checkbox: TextField,
 } as const;
 
 function FormItemRenderer({
@@ -37,6 +38,7 @@ function FormItemRenderer({
     formState: {},
   } = useFormContext();
 
+  // @ts-ignore
   const Component = mapper[item.type];
 
   if (!Component) return null;
@@ -58,11 +60,13 @@ function FormItemRenderer({
       defaultValue={defaultValue}
       options={item.options || []}
       readOnly={readOnly}
+      label={item.label}
       className={className}
       {...(["text", "number", "email", "password", "select"].includes(item.type)
         ? {
             placeholder: `Enter ${item.label}`,
             type: item.type,
+            //@ts-ignore
             ...(item.type === "number" ? { min: 0, step: 50 } : {}),
           }
         : {})}

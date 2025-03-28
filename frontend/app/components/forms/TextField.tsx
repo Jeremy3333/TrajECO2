@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useId } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
@@ -25,7 +26,7 @@ export function TextField({
   label: string;
   name: string;
 }) {
-  let id = useId();
+  const id = useId();
   const { control, register } = useFormContext();
 
   return (
@@ -42,18 +43,18 @@ export function TextField({
             id={id}
             type={type}
             {...props}
-            className={classNames(
+            className={cn(
               formClasses,
               error
                 ? "border-red-500 focus:border-red-600 focus:ring-red-600"
                 : ""
             )}
           />
-          {/* {error?.message && (
+          {error?.message && (
             <span className="mt-1 text-sm font-medium text-red-500">
               {error?.message}
             </span>
-          )} */}
+          )}
         </div>
       )}
     />
@@ -69,7 +70,8 @@ export function TextAreaField({
   label: string;
   name: string;
 }) {
-  let id = useId();
+  // eslint-disable-next-line
+  const id = useId();
   const { control, register } = useFormContext();
 
   return (
@@ -85,7 +87,7 @@ export function TextAreaField({
             {...field}
             {...props}
             id={id}
-            className={classNames(
+            className={cn(
               formClasses,
               error
                 ? "border-red-500 focus:border-red-600 focus:ring-red-600"
@@ -114,7 +116,8 @@ export function SelectField({
   name: string;
   options: { label: string; value: string }[];
 }) {
-  let id = useId();
+  // eslint-disable-next-line
+  const id = useId();
   const { control, register } = useFormContext();
 
   return (
@@ -130,7 +133,7 @@ export function SelectField({
             {...field}
             id={id}
             {...props}
-            className={classNames(
+            className={cn(
               formClasses,
               "pr-8",
               error
