@@ -19,7 +19,7 @@ frontend_test:
   image: node:${NODE_VERSION}-alpine
   script:
     - cd frontend
-    - npm ci 
+    - npm ci --legacy-peer-deps
     - npm run lint
   only:
     changes:
@@ -31,7 +31,7 @@ frontend_build:
   image: node:${NODE_VERSION}-alpine
   script:
     - cd frontend
-    - npm ci
+    - npm ci --legacy-peer-deps
     - npm run build
   artifacts:
     paths:
