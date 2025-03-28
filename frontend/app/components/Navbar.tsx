@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { X, Menu } from "lucide-react";
+import { NavItem } from "@/app/types/navigation";
 
 function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-export default function Navbar({ navigation }: { navigation: any[] }) {
+export default function Navbar({ navigation }: { navigation: NavItem[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -18,15 +20,19 @@ export default function Navbar({ navigation }: { navigation: any[] }) {
           <div className='flex items-center'>
             <Link href='/' className='flex-shrink-0'>
               <div className='flex items-center gap-2.5'>
-                <img
-                  className='h-10 w-auto dark:invert'
+                <Image
                   src='/brand/logo.svg'
                   alt='TrajEco Logo'
+                  width={40}
+                  height={40}
+                  priority
                 />
-                <img
-                  className='h-6 w-auto dark:invert'
+                <Image
                   src='/brand/label.svg'
                   alt='TrajEco'
+                  width={24}
+                  height={24}
+                  priority
                 />
               </div>
             </Link>
@@ -66,7 +72,7 @@ export default function Navbar({ navigation }: { navigation: any[] }) {
                 href='/signup'
                 className='bg-[#6C8E6B] text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-[#6C8E6B]/90 transition-colors duration-200'
               >
-                Créer un compte
+                Cr&eacute;er un compte
               </Link>
             </div>
           </div>
@@ -120,7 +126,7 @@ export default function Navbar({ navigation }: { navigation: any[] }) {
                   href='/signup'
                   className='block rounded-md px-3 py-2 text-base font-medium bg-[#6C8E6B] text-white dark:text-[#1A1A1A] hover:bg-[#6C8E6B]/90 transition-colors duration-200'
                 >
-                  Créer un compte
+                  Cr&eacute;er un compte
                 </Link>
               </div>
             </div>

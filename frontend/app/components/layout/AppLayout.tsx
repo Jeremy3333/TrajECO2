@@ -1,8 +1,8 @@
 "use client";
 
-import { ReactNode, useCallback, useMemo, useEffect, useState } from "react";
+import { ReactNode, useMemo } from "react";
 import Navbar from "../Navbar";
-import { redirect, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { NavItem } from "@/app/types/navigation";
 import ThemeToggle from "../ThemeToggle";
 
@@ -15,11 +15,6 @@ const navigation: NavItem[] = [
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-
-  const handleLogout = useCallback(() => {
-    // -> Remove user session
-    redirect("/");
-  }, []);
 
   const memoizedNavigation = useMemo(() => {
     return navigation.map((item) => {

@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useForm, FormProvider, useFormContext } from "react-hook-form";
+import { useForm, FormProvider, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { IFormProps } from "@/app/types/form";
@@ -8,18 +8,18 @@ import Input from "./Input";
 import Radio from "./Radio";
 import Select from "./Select";
 
-export const DynamicForm: React.FC<IFormProps> = ({
+export const DynamicForm = <T extends Record<string, unknown>>({
   schema,
   onSubmit,
   children,
   defaultValues,
-}) => {
-  const methods = useForm({
+}: IFormProps<T>) => {
+  const methods = useForm<T>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues || {},
+    defaultValues: defaultValues || ({} as DefaultValues<T>),
   });
 
-  const handleSubmit = (data: any) => {
+  const handleSubmit = (data: T) => {
     onSubmit(data);
     methods.reset();
   };
@@ -49,10 +49,10 @@ const CalculTrajetForm = () => {
     <div className='flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900'>
       <div className='bg-white dark:bg-gray-800 p-8 rounded shadow-md w-full max-w-md'>
         <h2 className='text-2xl font-semibold mb-4 text-gray-900 dark:text-white'>
-          Calculer l'émission CO2 de son trajet
+          Calculer l&apos;émission CO2 de son trajet
         </h2>
         <p className='text-sm text-gray-600 mb-6 dark:text-gray-400'>
-          Évaluez l'empreinte carbone de vos trajets quotidiens
+          Évaluez l&apos;empreinte carbone de vos trajets quotidiens
         </p>
 
         <DynamicForm schema={formSchema} onSubmit={onSubmit}>
