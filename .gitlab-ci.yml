@@ -1,0 +1,63 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "22"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - frontend/node_modules/
+    - frontend/.next/cache/
+
+frontend_test:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - cd frontend
+    - npm ci 
+    - npm run lint
+  only:
+    changes:
+      - frontend/**/*
+      - .gitlab-ci.yml
+
+frontend_build:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/out
+    expire_in: 1 week
+  only:
+    changes:
+      - frontend/**/*
+      - .gitlab-ci.yml
+
+frontend_deploy:
+  stage: deploy
+  image: node:${NODE_VERSION}-alpine
+  only:
+    refs:
+      - main
+    changes:
+      - frontend/**/*
+      - .gitlab-ci.yml
+  before_script:
+    - apk add openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 400 $CI_SSH_KEY
+    - cp $CI_SSH_KEY ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H 192.168.75.80 >> ~/.ssh/known_hosts
+  script:
+    - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r frontend/out/* gitlabci@192.168.75.80:/opt/front/
+
+  dependencies:
+    - frontend_build
