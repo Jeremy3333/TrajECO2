@@ -12,6 +12,8 @@ cache:
     - frontend/node_modules/
     - frontend/.next/cache/
 
+# frontend pipeline
+
 frontend_test:
   stage: test
   image: node:${NODE_VERSION}-alpine
@@ -61,3 +63,36 @@ frontend_deploy:
 
   dependencies:
     - frontend_build
+
+# backend pipeline
+
+backend_test:
+  stage: test
+  image: maven:3-eclipse-temurin-21-alpine
+  only:
+    changes:
+      - BackEnd/TrajEco/**/*
+      - .gitlab-ci.yml
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+  script:
+    - mvn test --batch-mode
+    
+backend_deploy:
+  stage: deploy
+  image: maven:3-eclipse-temurin-21-alpine
+  only:
+    changes:
+      - BackEnd/TrajEco/**/*
+      - .gitlab-ci.yml
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+    - chmod 400 $CI_SSH_KEY
+    - apk add openssh-client
+  script: | 
+    mvn clean package
+    scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY $CI_PROJECT_DIR/BackEnd/TrajEco/target/TrajEco-0.0.1-SNAPSHOT.war gitlabci@192.168.75.80:/opt/tomcat/webapps/api.war
