@@ -30,8 +30,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                 <Image
                   src='/brand/label.svg'
                   alt='TrajEco'
-                  width={24}
-                  height={24}
+                  height={40}
+                  width={100}
                   priority
                 />
               </div>
@@ -47,8 +47,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-[#6C8E6B] text-white dark:bg-[#6C8E6B] dark:text-[#1A1A1A]"
-                      : "text-[#6C8E6B] hover:bg-[#6C8E6B]/10 dark:text-[#B8D8B8] dark:hover:bg-[#6C8E6B]/20",
+                      ? "bg-primary text-white dark:bg-primary dark:text-[#1A1A1A]"
+                      : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
                     "rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200"
                   )}
                   aria-current={item.current ? "page" : undefined}
@@ -64,13 +64,13 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             <div className='flex items-center space-x-4'>
               <Link
                 href='/login'
-                className='text-[#6C8E6B] hover:bg-[#6C8E6B]/10 dark:text-[#B8D8B8] dark:hover:bg-[#6C8E6B]/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                className='text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
               >
                 Se connecter
               </Link>
               <Link
                 href='/signup'
-                className='bg-[#6C8E6B] text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-[#6C8E6B]/90 transition-colors duration-200'
+                className='bg-primary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200'
               >
                 Cr&eacute;er un compte
               </Link>
@@ -82,7 +82,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             <button
               type='button'
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className='inline-flex items-center justify-center rounded-md p-2 text-[#6C8E6B] dark:text-[#B8D8B8] hover:bg-[#6C8E6B]/10 dark:hover:bg-[#6C8E6B]/20 focus:outline-none transition-colors duration-200'
+              className='inline-flex items-center justify-center rounded-md p-2 text-primary dark:text-[#B8D8B8] hover:bg-primary/10 dark:hover:bg-primary/20 focus:outline-none transition-colors duration-200'
             >
               <span className='sr-only'>Open main menu</span>
               {mobileMenuOpen ? (
@@ -104,8 +104,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-[#6C8E6B] text-white dark:bg-[#6C8E6B] dark:text-[#1A1A1A]"
-                      : "text-[#6C8E6B] hover:bg-[#6C8E6B]/10 dark:text-[#B8D8B8] dark:hover:bg-[#6C8E6B]/20",
+                      ? "bg-primary text-white dark:bg-primary dark:text-[#1A1A1A]"
+                      : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
                     "block rounded-md px-3 py-2 text-base font-medium transition-colors duration-200"
                   )}
                   aria-current={item.current ? "page" : undefined}
@@ -118,13 +118,13 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
               <div className='space-y-1 px-2'>
                 <Link
                   href='/login'
-                  className='block rounded-md px-3 py-2 text-base font-medium text-[#6C8E6B] hover:bg-[#6C8E6B]/10 dark:text-[#B8D8B8] dark:hover:bg-[#6C8E6B]/20 transition-colors duration-200'
+                  className='block rounded-md px-3 py-2 text-base font-medium text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20 transition-colors duration-200'
                 >
                   Se connecter
                 </Link>
                 <Link
                   href='/signup'
-                  className='block rounded-md px-3 py-2 text-base font-medium bg-[#6C8E6B] text-white dark:text-[#1A1A1A] hover:bg-[#6C8E6B]/90 transition-colors duration-200'
+                  className='block rounded-md px-3 py-2 text-base font-medium bg-primary text-white dark:text-[#1A1A1A] hover:bg-primary/90 transition-colors duration-200'
                 >
                   Cr&eacute;er un compte
                 </Link>
@@ -134,5 +134,5 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
         )}
       </div>
     </nav>
-  );
+  );  
 }
