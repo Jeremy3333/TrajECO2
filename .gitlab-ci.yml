@@ -26,6 +26,7 @@ frontend_test:
   only:
     changes:
       - frontend/**/*
+      - .gitlab-ci.yml
 
 frontend_build:
   stage: build
@@ -41,6 +42,7 @@ frontend_build:
   only:
     changes:
       - frontend/**/*
+      - .gitlab-ci.yml
 
 frontend_deploy:
   stage: deploy
@@ -50,6 +52,7 @@ frontend_deploy:
       - main
     changes:
       - frontend/**/*
+      - .gitlab-ci.yml
   before_script:
     - apk add openssh-client
     - mkdir -p ~/.ssh
