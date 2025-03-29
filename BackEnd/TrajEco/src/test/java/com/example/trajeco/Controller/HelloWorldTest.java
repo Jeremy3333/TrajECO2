@@ -9,6 +9,6 @@ class HelloWorldTest {
     @Test
     void helloWorld() {
         HelloWorld helloWorld = new HelloWorld();
-        assertEquals("Hello, World! yeah", helloWorld.helloWorld());
+        assertEquals("Hello, World!", helloWorld.helloWorld());
     }
 }

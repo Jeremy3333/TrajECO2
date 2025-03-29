@@ -26,7 +26,6 @@ frontend_test:
   only:
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
 
 frontend_build:
   stage: build
@@ -42,7 +41,6 @@ frontend_build:
   only:
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
 
 frontend_deploy:
   stage: deploy
@@ -52,7 +50,6 @@ frontend_deploy:
       - main
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
   before_script:
     - apk add openssh-client
     - mkdir -p ~/.ssh
@@ -116,7 +113,7 @@ sonarqube-check:
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
   script: 
-    - mvn verify sonar:sonar
+    - mvn verify sonar:sonar -Pcoverage
   allow_failure: true
 
 sonarqube-vulnerability-report:
