@@ -29,6 +29,9 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <sonar.projectKey>grp08_groupe08-mif10-2024_AZXXvT5YRe7mU3_qr5KB</sonar.projectKey>
+        <sonar.projectName>groupe08-Mif10-2024</sonar.projectName>
+        <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
     </properties>
     <dependencies>
         <dependency>

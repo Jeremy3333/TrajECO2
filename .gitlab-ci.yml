@@ -2,6 +2,8 @@ stages:
   - test
   - build
   - deploy
+  - sonarqube-check
+  - sonarqube-vulnerability-report
 
 variables:
   NODE_VERSION: "22"
@@ -24,7 +26,6 @@ frontend_test:
   only:
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
 
 frontend_build:
   stage: build
@@ -40,7 +41,6 @@ frontend_build:
   only:
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
 
 frontend_deploy:
   stage: deploy
@@ -50,7 +50,6 @@ frontend_deploy:
       - main
     changes:
       - frontend/**/*
-      - .gitlab-ci.yml
   before_script:
     - apk add openssh-client
     - mkdir -p ~/.ssh
@@ -84,6 +83,8 @@ backend_deploy:
   stage: deploy
   image: maven:3-eclipse-temurin-21-alpine
   only:
+    refs:
+      - main
     changes:
       - BackEnd/TrajEco/**/*
       - .gitlab-ci.yml
@@ -96,3 +97,35 @@ backend_deploy:
   script: | 
     mvn clean package
     scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY $CI_PROJECT_DIR/BackEnd/TrajEco/target/TrajEco-0.0.1-SNAPSHOT.war gitlabci@192.168.75.80:/opt/tomcat/webapps/api.war
+
+sonarqube-check:
+  stage: sonarqube-check
+  image: maven:3-eclipse-temurin-17
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+  script: 
+    - mvn verify sonar:sonar
+  allow_failure: true
+
+sonarqube-vulnerability-report:
+  stage: sonarqube-vulnerability-report
+  before_script:
+    - apt update && apt install -y curl
+  script:
+    - 'curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=grp08_groupe08-mif10-2024_AZXXvT5YRe7mU3_qr5KB&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json'
+  allow_failure: true
+  artifacts:
+    expire_in: 1 day
+    reports:
+      sast: gl-sast-sonar-report.json
+  dependencies:
+    - sonarqube-check
