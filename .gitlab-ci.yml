@@ -8,20 +8,14 @@ stages:
 variables:
   NODE_VERSION: "22"
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - frontend/node_modules/
-    - frontend/.next/cache/
-
 # frontend pipeline
 
 frontend_test:
   stage: test
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   script:
     - cd frontend
-    - npm ci 
+    - npm ci --legacy-peer-deps
     - npm run lint
   only:
     changes:
@@ -30,10 +24,11 @@ frontend_test:
 
 frontend_build:
   stage: build
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   script:
     - cd frontend
-    - npm ci
+    - npm ci --legacy-peer-deps
+    - npm install --save-exact @tailwindcss/oxide-linux-x64-gnu lightningcss-linux-x64-gnu
     - npm run build
   artifacts:
     paths:
@@ -46,7 +41,7 @@ frontend_build:
 
 frontend_deploy:
   stage: deploy
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   only:
     refs:
       - main
@@ -80,7 +75,7 @@ backend_test:
     - ./ci/setup-mvn-proxy.sh
   script:
     - mvn test --batch-mode
-    
+
 backend_deploy:
   stage: deploy
   image: maven:3-eclipse-temurin-21-alpine
@@ -96,7 +91,7 @@ backend_deploy:
     - ./ci/setup-mvn-proxy.sh
     - chmod 400 $CI_SSH_KEY
     - apk add openssh-client
-  script: | 
+  script: |
     mvn clean package
     scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY $CI_PROJECT_DIR/BackEnd/TrajEco/target/TrajEco-0.0.1-SNAPSHOT.war gitlabci@192.168.75.80:/opt/tomcat/webapps/api.war
 
