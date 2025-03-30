@@ -2,22 +2,20 @@ stages:
   - test
   - build
   - deploy
+  - sonarqube-check
+  - sonarqube-vulnerability-report
 
 variables:
   NODE_VERSION: "22"
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - frontend/node_modules/
-    - frontend/.next/cache/
+# frontend pipeline
 
 frontend_test:
   stage: test
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   script:
     - cd frontend
-    - npm ci  --legacy-peer-deps
+    - npm ci --legacy-peer-deps
     - npm run lint
   only:
     changes:
@@ -26,10 +24,11 @@ frontend_test:
 
 frontend_build:
   stage: build
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   script:
     - cd frontend
-    - npm ci  --legacy-peer-deps
+    - npm ci --legacy-peer-deps
+    - npm install --save-exact @tailwindcss/oxide-linux-x64-gnu lightningcss-linux-x64-gnu
     - npm run build
   artifacts:
     paths:
@@ -42,7 +41,7 @@ frontend_build:
 
 frontend_deploy:
   stage: deploy
-  image: node:${NODE_VERSION}-alpine
+  image: node:${NODE_VERSION}-bullseye
   only:
     refs:
       - main
@@ -58,6 +57,80 @@ frontend_deploy:
     - ssh-keyscan -H 192.168.75.80 >> ~/.ssh/known_hosts
   script:
     - scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY -r frontend/out/* gitlabci@192.168.75.80:/opt/front/
-
   dependencies:
     - frontend_build
+
+# backend pipeline
+
+backend_test:
+  stage: test
+  image: maven:3-eclipse-temurin-21-alpine
+  only:
+    changes:
+      - BackEnd/TrajEco/**/*
+      - .gitlab-ci.yml
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+  script:
+    - mvn test --batch-mode
+
+backend_deploy:
+  stage: deploy
+  image: maven:3-eclipse-temurin-21-alpine
+  only:
+    refs:
+      - main
+    changes:
+      - BackEnd/TrajEco/**/*
+      - .gitlab-ci.yml
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+    - chmod 400 $CI_SSH_KEY
+    - apk add openssh-client
+  script: |
+    mvn clean package
+    scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY $CI_PROJECT_DIR/BackEnd/TrajEco/target/TrajEco-0.0.1-SNAPSHOT.war gitlabci@192.168.75.80:/opt/tomcat/webapps/api.war
+
+sonarqube-check:
+  stage: sonarqube-check
+  image: maven:3-eclipse-temurin-17
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  only:
+    refs:
+      - main
+      - dev
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  before_script:
+    - cd BackEnd/TrajEco
+    - chmod +x ci/setup-mvn-proxy.sh
+    - ./ci/setup-mvn-proxy.sh
+  script: 
+    - mvn verify sonar:sonar -Pcoverage
+  allow_failure: true
+
+sonarqube-vulnerability-report:
+  stage: sonarqube-vulnerability-report
+  before_script:
+    - apt update && apt install -y curl
+  only:
+    refs:
+      - main
+      - dev
+  script:
+    - 'curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=grp08_groupe08-mif10-2024_AZXXvT5YRe7mU3_qr5KB&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json'
+  allow_failure: true
+  artifacts:
+    expire_in: 1 day
+    reports:
+      sast: gl-sast-sonar-report.json
+  dependencies:
+    - sonarqube-check
