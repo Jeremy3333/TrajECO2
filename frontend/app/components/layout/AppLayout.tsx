@@ -1,10 +1,10 @@
 "use client";
 
 import { ReactNode, useMemo } from "react";
-import Navbar from "../Navbar";
+import Navbar from "./Navbar";
 import { usePathname } from "next/navigation";
 import { NavItem } from "@/app/types/navigation";
-import ThemeToggle from "../ThemeToggle";
+import ThemeToggle from "@/app/theme/theme-toggle";
 
 const navigation: NavItem[] = [
   { name: "Accueil", href: "/", current: true },
@@ -45,7 +45,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <div className='fixed bottom-4 right-4'>
         <ThemeToggle />
       </div>
-      <footer className='bg-[#6C8E6B] text-white py-6'>
+      <footer className='bg-primary text-white py-6'>
         <div className='container mx-auto px-4 sm:px-6 lg:px-8 text-center'>
           <p>© 2025 TrajEco. Tous droits réservés.</p>
         </div>
