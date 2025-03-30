@@ -1,4 +1,4 @@
-package com.example.trajeco.Controller;
+package com.example.trajeco.controller;
 
 import org.junit.jupiter.api.Test;
 
