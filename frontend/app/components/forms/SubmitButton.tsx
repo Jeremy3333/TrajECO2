@@ -23,13 +23,11 @@ const SubmitButton = ({
   className?: string;
   variant?: "solid" | "outline";
 }) => {
+  const {
+    formState: { isSubmitting },
+  } = useFormContext();
+  
   if (hidden) return null;
-
-  const {formState: {
-    isSubmitting
-  }} = useFormContext()
-
-  console.log("isSubmitting", isSubmitting);
 
   return (
     <Button

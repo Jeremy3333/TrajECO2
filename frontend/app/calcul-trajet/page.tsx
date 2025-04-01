@@ -45,7 +45,7 @@ export default function Home() {
       <Container >
         <Heading>Calculer l&rsquo;émission CO2 de son trajet</Heading>
         <SubHeading>
-          Évaluez l'empreinte carbone de vos trajets quotidiens
+          Évaluez l&apos;empreinte carbone de vos trajets quotidiens
         </SubHeading>
       </Container>
       <FormRenderer

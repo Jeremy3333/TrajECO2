@@ -3,7 +3,13 @@ import { IFormField } from "@/app/types/form";
 import { useTheme } from "next-themes";
 import React, { useMemo } from "react";
 import { ControllerRenderProps } from "react-hook-form";
-import { GroupBase, default as ReactSelect } from "react-select";
+import dynamic from 'next/dynamic';
+import type { GroupBase } from 'react-select';
+
+// Dynamically import ReactSelect with no SSR
+const ReactSelect = dynamic(() => import('react-select'), {
+  ssr: false,
+});
 
 const primary = "#283618";
 const accent = "#fefaf0";
@@ -81,14 +87,12 @@ const RSelect = ({
               | GroupBase<{ label: string; value: string; disabled?: boolean }>
             >
           }
-          isOptionDisabled={(option) => !!option?.disabled}
+          isOptionDisabled={(option: unknown) => (option as { disabled?: boolean })?.disabled ?? false}
           value={theValue}
-          // @ts-ignore
           defaultValue={defaultValue ?? ""}
           onChange={(newValue) => {
             field.onChange(
-              // @ts-ignore
-              isMulti ? newValue?.map((el) => el.value) : newValue?.value
+              isMulti ? (newValue as any[])?.map((el) => el.value) : (newValue as any)?.value
             );
           }}
           className='bg-white dark:bg-secondary/10'
@@ -190,7 +194,7 @@ const RSelect = ({
               opacity: isDisabled ? 0.5 : 1,
               ":active": {
                 backgroundColor: isDisabled
-                  ? null
+                  ? undefined
                   : theme === "dark"
                   ? darkPrimary
                   : selectedBg,
@@ -248,15 +252,13 @@ const RSelect = ({
               primary: primary,
               primary75: selectedBg,
               primary50: hoverBg,
-              primary25: hoverBg,
-              danger: red500,
-              dangerLight: "rgba(239, 68, 68, 0.2)",
             },
-            isDark: document.documentElement.classList.contains("dark"),
           })}
         />
       </div>
-      {errorMsg && <p className='mt-1 text-sm text-red-500'>{errorMsg}</p>}
+      {errorMsg && (
+        <p className='mt-2 text-sm text-red-600 dark:text-red-400'>{errorMsg}</p>
+      )}
     </div>
   );
 };

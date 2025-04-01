@@ -57,7 +57,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               Autres projets
             </a>
             <a href='#' className='hover:underline'>
-              Centre d'aide
+              Centre d&apos;aide
             </a>
           </div>
           <p className='text-xs sm:text-sm'>
