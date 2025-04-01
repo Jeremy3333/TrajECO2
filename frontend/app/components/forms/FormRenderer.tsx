@@ -1,6 +1,13 @@
 "use client";
 import React from "react";
-import { FormProvider, useForm, Controller, Path, PathValue } from "react-hook-form";
+import {
+  FormProvider,
+  useForm,
+  Controller,
+  Path,
+  PathValue,
+  DefaultValues,
+} from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormItemRenderer from "./FormItemRenderer";
@@ -22,7 +29,7 @@ function FormRenderer<T extends z.ZodType>({
 }: {
   fields: Fields;
   validationSchema: T;
-  initialValues?: z.infer<T>;
+  initialValues?: Partial<z.infer<T>>;
   readOnly?: boolean;
   className?: string;
   handleFormSubmit: (data: z.infer<T>) => Promise<void>;
@@ -31,7 +38,9 @@ function FormRenderer<T extends z.ZodType>({
 }) {
   const methods = useForm<z.infer<T>>({
     resolver: zodResolver(validationSchema),
-    defaultValues: initialValues,
+    defaultValues:
+      (initialValues as DefaultValues<z.infer<T>>) ||
+      ({} as DefaultValues<z.infer<T>>),
   });
 
   const onSubmit = methods.handleSubmit(handleFormSubmit);
@@ -46,22 +55,43 @@ function FormRenderer<T extends z.ZodType>({
               : "flex flex-col gap-3"
           }
         >
-          {fields.map((item) => (
-            <Controller
-              key={item.name}
-              name={item.name as Path<z.infer<T>>}
-              control={methods.control}
-              defaultValue={"" as PathValue<z.infer<T>, Path<z.infer<T>>>}
-              render={({ field }) => (
-                <FormItemRenderer
-                  field={field}
-                  item={item}
-                  readOnly={readOnly}
-                  className='col-span-full'
-                />
-              )}
-            />
-          ))}
+          {fields.map((item) => {
+            // Set proper default values for different field types
+            let defaultVal: PathValue<z.infer<T>, Path<z.infer<T>>>;
+
+            if (item.type === "radio") {
+              defaultVal = (item.defaultValue || "") as PathValue<
+                z.infer<T>,
+                Path<z.infer<T>>
+              >;
+            } else {
+              defaultVal = "" as PathValue<z.infer<T>, Path<z.infer<T>>>;
+            }
+
+            return (
+              <Controller
+                key={item.name}
+                name={item.name as Path<z.infer<T>>}
+                control={methods.control}
+                defaultValue={defaultVal}
+                render={({ field }) => (
+                  <FormItemRenderer
+                    field={field}
+                    item={{
+                      ...item,
+                      error: methods.formState.errors[item.name],
+                    }}
+                    readOnly={readOnly}
+                    className={cn(
+                      "col-span-full",
+                      // Make radio components take full width on small screens
+                      item.type === "radio" ? "sm:col-span-2" : ""
+                    )}
+                  />
+                )}
+              />
+            );
+          })}
         </div>
 
         {!readOnly && (
@@ -69,7 +99,7 @@ function FormRenderer<T extends z.ZodType>({
             <SubmitButton
               disabled={methods.formState.isSubmitting || updating}
               fullWidth
-              className='mt-8'
+              className='mt-4'
               title={"Envoyer"}
               loading={methods.formState.isSubmitting || updating}
               variant='solid'
