@@ -7,7 +7,7 @@ import { MySelect } from "./Select";
 import { TextAreaField, TextField } from "./TextField";
 import { OTPInput } from "./OTPInput";
 import { IFormField } from "@/app/types/form";
-
+import MyRadio from "./MyRadio";
 
 const mapper = {
   text: MyInput,
@@ -19,6 +19,7 @@ const mapper = {
   select: MySelect,
   file: FileInput,
   checkbox: TextField,
+  radio: MyRadio
 } as const;
 
 function FormItemRenderer({
@@ -35,13 +36,15 @@ function FormItemRenderer({
   className?: string;
 }) {
   const {
-    formState: {},
+    formState: { errors },
   } = useFormContext();
 
-  // @ts-ignore
   const Component = mapper[item.type];
 
   if (!Component) return null;
+
+  // Get field error
+  const error = errors[field.name];
 
   if (item.type === "select") {
     return (
@@ -50,6 +53,22 @@ function FormItemRenderer({
         options={item.options || []}
         defaultValue={defaultValue}
         readOnly={readOnly}
+        label={item.label}
+        error={error}
+      />
+    );
+  }
+
+  if (item.type === "radio") {
+    return (
+      <MyRadio
+        field={field}
+        options={item.options || []}
+        label={item.label}
+        error={error}
+        required={item.required}
+        orientation={item.orientation || "vertical"}
+        className={className}
       />
     );
   }
@@ -58,15 +77,15 @@ function FormItemRenderer({
     <Component
       field={field}
       defaultValue={defaultValue}
-      options={item.options || []}
       readOnly={readOnly}
       label={item.label}
+      error={error}
       className={className}
-      {...(["text", "number", "email", "password", "select"].includes(item.type)
+      required={item.required}
+      {...(["text", "number", "email", "password"].includes(item.type)
         ? {
             placeholder: `Enter ${item.label}`,
             type: item.type,
-            //@ts-ignore
             ...(item.type === "number" ? { min: 0, step: 50 } : {}),
           }
         : {})}

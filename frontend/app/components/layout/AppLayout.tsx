@@ -8,6 +8,7 @@ import ThemeToggle from "@/app/theme/theme-toggle";
 
 const navigation: NavItem[] = [
   { name: "Accueil", href: "/", current: true },
+  { name: "Calculer mon trajet", href: "/calcul-trajet", current: true },
   { name: "Carte", href: "/carte", current: false },
   { name: "Enrichir", href: "/enrichir", current: false },
   { name: "Contact", href: "/contact", current: false },
@@ -37,7 +38,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className='flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900'>
+    <div className='flex flex-col min-h-screen bg-accent dark:bg-gray-900'>
       <Navbar navigation={memoizedNavigation} />
       <main className='flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8'>
         {children}
