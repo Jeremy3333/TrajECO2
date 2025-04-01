@@ -40,13 +40,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className='flex flex-col min-h-screen bg-accent dark:bg-gray-900'>
       <Navbar navigation={memoizedNavigation} />
-      <main className='flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+      <main className=''>
         {children}
       </main>
       <div className='fixed bottom-4 right-4'>
         <ThemeToggle />
       </div>
-      <footer className='bg-primary text-white py-6'>
+      <footer className='mt-auto bg-primary text-white py-6'>
         <div className='container mx-auto px-4 sm:px-6 lg:px-8 text-center'>
           <p>© 2025 TrajEco. Tous droits réservés.</p>
         </div>

@@ -27,6 +27,7 @@ const SubmitButton = ({
   return (
     <Button
       className={cn(
+        "py-5 px-3 text-sm font-semibold",
         fullWidth ? "w-full" : "",
         variant === "solid"
           ? "bg-secondary text-white hover:bg-primary cursor-pointer"

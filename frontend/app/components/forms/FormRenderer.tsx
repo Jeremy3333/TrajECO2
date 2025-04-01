@@ -99,7 +99,7 @@ function FormRenderer<T extends z.ZodType>({
             <SubmitButton
               disabled={methods.formState.isSubmitting || updating}
               fullWidth
-              className='mt-8'
+              className='mt-4'
               title={"Envoyer"}
               loading={methods.formState.isSubmitting || updating}
               variant='solid'

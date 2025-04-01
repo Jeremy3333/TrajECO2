@@ -2,6 +2,8 @@
 import { z } from "zod";
 import FormRenderer from "../components/forms/FormRenderer";
 import { moyensTransportOptions } from "@/lib/utils";
+import { Heading, SubHeading } from "../components/common/Heading";
+import Container from "../components/common/Container";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
@@ -23,6 +25,7 @@ const validationSchema = z.object({
       "moto",
       "trottinette",
       "velo_electrique",
+      "metro",
     ],
     {
       errorMap: () => ({ message: "Le moyen de transport est requis" }),
@@ -38,7 +41,13 @@ export default function Home() {
   }
 
   return (
-    <div className='w-full h-screen flex flex-col justify-center items-center'>
+    <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
+      <Container >
+        <Heading>Calculer l&rsquo;émission CO2 de son trajet</Heading>
+        <SubHeading>
+          Évaluez l'empreinte carbone de vos trajets quotidiens
+        </SubHeading>
+      </Container>
       <FormRenderer
         validationSchema={validationSchema}
         fields={[
@@ -77,6 +86,6 @@ export default function Home() {
         hasGridLayout={false}
         updating={false}
       />
-    </div>
+    </Container>
   );
 }
