@@ -29,7 +29,7 @@ const SubmitButton = ({
       className={cn(
         fullWidth ? "w-full" : "",
         variant === "solid"
-          ? "bg-primary text-white hover:bg-primary_bold cursor-pointer"
+          ? "bg-secondary text-white hover:bg-primary cursor-pointer"
           : "border border-primary text-primry hover:bg-blue-50",
         disabled && "opacity-50 cursor-not-allowed",
         className

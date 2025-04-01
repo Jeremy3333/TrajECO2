@@ -43,9 +43,8 @@ export interface IFormProps<T> {
   defaultValues?: DefaultValues<T>;
 }
 
-
 export type IFormField = {
-  type: "text" | "email" | "password" | "select" | "textarea" | "file" | "checkbox" | "radio";
+  type: "text" | "email" | "password" | "select" | "textarea" | "file" | "checkbox" | "radio" | "otp" | "number";
   label: string;
   name: string;
   placeholder?: string;
@@ -53,5 +52,7 @@ export type IFormField = {
   required?: boolean;
   defaultValue?: string;
   className?: string;
+  orientation?: "horizontal" | "vertical"; // for radio button layout
+  error?: { message: string } | any; 
   [key: string]: unknown;
 }

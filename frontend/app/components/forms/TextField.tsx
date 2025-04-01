@@ -51,7 +51,7 @@ export function TextField({
             )}
           />
           {error?.message && (
-            <span className="mt-1 text-sm font-medium text-red-500">
+            <span className="mt-1 text-xs font-medium text-red-500">
               {error?.message}
             </span>
           )}
@@ -95,7 +95,7 @@ export function TextAreaField({
             )}
           />
           {error?.message && (
-            <span className='mt-1 text-sm font-medium text-red-500'>
+            <span className='mt-1 text-xs font-medium text-red-500'>
               {error?.message}
             </span>
           )}
@@ -148,7 +148,7 @@ export function SelectField({
             ))}
           </select>
           {error?.message && (
-            <span className='mt-1 text-sm font-medium text-red-500'>
+            <span className='mt-1 text-xs font-medium text-red-500'>
               {error?.message}
             </span>
           )}

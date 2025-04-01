@@ -24,14 +24,14 @@ const MyInput = ({
       <label className='text-sm font-medium text-gray-700'>{label}</label>
       {/* @ts-ignore */}
       <Input
-        placeholder={placeholder}
         {...field}
+        {...props}
+        placeholder={placeholder}
         defaultValue={defaultValue}
         readOnly={readOnly}
-        {...props}
       />
       {error?.message && (
-        <span className='mt-1 text-sm font-medium text-red-500'>
+        <span className='mt-1 text-xs font-medium text-red-500'>
           {error?.message}
         </span>
       )}

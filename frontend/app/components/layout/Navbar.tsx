@@ -26,6 +26,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   width={40}
                   height={40}
                   priority
+                  className='dark:invert'
                 />
                 <Image
                   src='/brand/label.svg'
@@ -33,6 +34,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   height={40}
                   width={100}
                   priority
+                  className='dark:invert'
                 />
               </div>
             </Link>
@@ -124,7 +126,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                 </Link>
                 <Link
                   href='/signup'
-                  className='block rounded-md px-3 py-2 text-base font-medium bg-primary text-white dark:text-[#1A1A1A] hover:bg-primary/90 transition-colors duration-200'
+                  className='block rounded-md px-3 py-2 text-base font-medium bg-primary text-white dark:text-white hover:bg-primary/90 transition-colors duration-200'
                 >
                   Cr&eacute;er un compte
                 </Link>
