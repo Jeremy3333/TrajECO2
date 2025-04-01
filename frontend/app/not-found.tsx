@@ -15,11 +15,11 @@ export default function NotFound() {
                 Page non trouvée
             </h1>
             <p className='text-gray-700 mb-6 dark:text-gray-300'>
-                Désolé, la page que vous recherchez n'existe pas ou a été déplacée.
+                Désolé, la page que vous recherchez n&#39;existe pas ou a été déplacée.
             </p>
 
             <Link href='/' className='text-primary font-semibold dark:text-accent hover:underline'>
-                Retour à l'accueil
+                Retour à l&#39;accueil
             </Link>
         </div>
     );

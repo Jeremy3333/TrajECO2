@@ -39,7 +39,7 @@ export default function Home() {
 
   return (
     <div className='w-full h-screen flex flex-col justify-center items-center'>
-      {/* <FormRenderer
+      <FormRenderer
         validationSchema={validationSchema}
         fields={[
           {
@@ -81,7 +81,7 @@ export default function Home() {
         className='w-full max-w-md'
         hasGridLayout={false}
         updating={false}
-      /> */}
+      />
     </div>
   );
 }
