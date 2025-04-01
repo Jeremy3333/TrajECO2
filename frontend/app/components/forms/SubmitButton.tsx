@@ -3,6 +3,7 @@
 import Loading from "../common/Loading";
 import { cn } from "@/app/lib/utils";
 import { Button } from "../ui/button";
+import { useFormContext } from "react-hook-form";
 
 const SubmitButton = ({
   title = "Envoyer",
@@ -24,6 +25,12 @@ const SubmitButton = ({
 }) => {
   if (hidden) return null;
 
+  const {formState: {
+    isSubmitting
+  }} = useFormContext()
+
+  console.log("isSubmitting", isSubmitting);
+
   return (
     <Button
       className={cn(
@@ -35,7 +42,7 @@ const SubmitButton = ({
         disabled && "opacity-50 cursor-not-allowed",
         className
       )}
-      disabled={disabled}
+      disabled={disabled || isSubmitting}
       type='submit'
     >
       <span className='flex items-center gap-2'>{title}</span>

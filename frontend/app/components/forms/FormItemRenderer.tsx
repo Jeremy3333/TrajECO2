@@ -36,7 +36,7 @@ function FormItemRenderer({
   className?: string;
 }) {
   const {
-    formState: { errors },
+    formState: { errors,},
   } = useFormContext();
 
   const Component = mapper[item.type];

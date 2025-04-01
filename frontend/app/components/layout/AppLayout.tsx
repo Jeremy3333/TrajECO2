@@ -11,7 +11,7 @@ const navigation: NavItem[] = [
   { name: "Calculer mon trajet", href: "/calcul-trajet", current: true },
   { name: "Carte", href: "/carte", current: false },
   { name: "Enrichir", href: "/enrichir", current: false },
-  { name: "Contact", href: "/contact", current: false },
+  // { name: "Contact", href: "/contact", current: false },
 ] as const;
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -40,15 +40,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className='flex flex-col min-h-screen bg-accent dark:bg-gray-900'>
       <Navbar navigation={memoizedNavigation} />
-      <main className=''>
-        {children}
-      </main>
+      <main className=''>{children}</main>
       <div className='fixed bottom-4 right-4'>
         <ThemeToggle />
       </div>
-      <footer className='mt-auto bg-primary text-white py-6'>
-        <div className='container mx-auto px-4 sm:px-6 lg:px-8 text-center'>
-          <p>© 2025 TrajEco. Tous droits réservés.</p>
+      <footer className='mt-auto bg-primary text-white py-6 pb-14 sm:pb-6'>
+        <div className='flex flex-col lg:flex-row items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-0'>
+          <div className='flex justify-center space-x-6 text-xs md:text-sm mb-6 lg:mb-0'>
+            <a href='#' className='hover:underline'>
+              Vie privée
+            </a>
+            <a href='#' className='hover:underline'>
+              Conditions d&rsquo;utilisation
+            </a>
+            <a href='#' className='hover:underline'>
+              Autres projets
+            </a>
+            <a href='#' className='hover:underline'>
+              Centre d'aide
+            </a>
+          </div>
+          <p className='text-xs sm:text-sm'>
+            © 2025 TrajEco. Tous droits réservés.
+          </p>
         </div>
       </footer>
     </div>

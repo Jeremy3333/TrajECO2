@@ -15,7 +15,7 @@ export default function Home() {
   }, [push]);
   
   return (
-    <main className='w-full mx-auto'>
+    <main className='w-full mx-auto pb-4 md:pb-20'>
       {/* Hero Section */}
       <Container className='max-w-7xl px-4 sm:px-6 lg:px-8 mx-auto py-5 md:py-12 '>
         <div className='flex flex-col md:flex-row gap-8 md:gap-12 items-center'>
@@ -62,8 +62,8 @@ export default function Home() {
       {/* Features Section */}
       <section className='py-6 md:py-12'>
         <Container className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-          <div className='text-center mb-12'>
-            <Heading className='text-2xl md:text-3xl font-bold'>
+          <div className='text-center mb-8'>
+            <Heading className='text-lg sm:text-2xl leading-relaxed font-bold'>
               Nos fonctionnalités
             </Heading>
           </div>
@@ -123,20 +123,21 @@ const FeatureCard = ({
   description,
 }: FeatureCardProps) => {
   return (
-    <div className='bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow'>
+    <div className='rounded-xl px-6 sm:px-2.5 py-5 hover:ring-2 hover:ring-primary hover:shadow transition-all duration-200 ease-in-out'>
       <div className='mb-5'>
-        <div className='bg-gray-100 dark:bg-gray-700 p-3 rounded-full w-14 h-14 flex items-center justify-center'>
+        <div className='p-3 rounded-full w-24 h-24 flex items-center justify-center'>
           <Image
             src={iconSrc}
             alt={iconAlt}
-            width={28}
-            height={28}
+            width={128}
+            height={128}
+            
             priority={iconAlt === "CO2"}
           />
         </div>
       </div>
-      <h3 className='text-xl font-semibold mb-3'>{title}</h3>
-      <p className='text-gray-600 dark:text-gray-300'>{description}</p>
+      <h3 className='text-lg font-semibold mb-3'>{title}</h3>
+      <p className='text-gray-600 dark:text-gray-300 text-justify leading-norma text-sm md:text-base'>{description}</p>
     </div>
   );
 };
