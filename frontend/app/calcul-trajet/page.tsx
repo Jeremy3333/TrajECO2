@@ -1,7 +1,7 @@
 "use client";
 import { z } from "zod";
 import FormRenderer from "../components/forms/FormRenderer";
-import { moyensTransportOptions } from "@/lib/data";
+import { moyensTransportOptions } from "@/lib/utils";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
@@ -60,23 +60,18 @@ export default function Home() {
             type: "select",
             options: [
               { value: "terrestre", label: "Terrestre" },
-              { value: "maritime", label: "Maritime" },
+              { value: "maritime", label: "Maritime", disabled: true },
             ],
           },
           {
             name: "moyenTransport",
             label: "Moyen de transport",
             type: "select",
-            options:moyensTransportOptions,
-          }
+            options: moyensTransportOptions,
+          },
         ]}
         handleFormSubmit={handleFormSubmit}
-        initialValues={{
-          pointDepart: "",
-          pointArrive: "",
-          typeTrajet: "terrestre",
-          moyenTransport: "tram",
-        }}
+        initialValues={{}}
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}

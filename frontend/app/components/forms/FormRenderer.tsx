@@ -6,6 +6,7 @@ import {
   Controller,
   Path,
   PathValue,
+  DefaultValues,
 } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,7 +29,7 @@ function FormRenderer<T extends z.ZodType>({
 }: {
   fields: Fields;
   validationSchema: T;
-  initialValues?: z.infer<T> | undefined;
+  initialValues?: Partial<z.infer<T>>;
   readOnly?: boolean;
   className?: string;
   handleFormSubmit: (data: z.infer<T>) => Promise<void>;
@@ -37,7 +38,9 @@ function FormRenderer<T extends z.ZodType>({
 }) {
   const methods = useForm<z.infer<T>>({
     resolver: zodResolver(validationSchema),
-    defaultValues: initialValues || ({} as z.infer<T>),
+    defaultValues:
+      (initialValues as DefaultValues<z.infer<T>>) ||
+      ({} as DefaultValues<z.infer<T>>),
   });
 
   const onSubmit = methods.handleSubmit(handleFormSubmit);

@@ -29,6 +29,7 @@ const MyInput = ({
         placeholder={placeholder}
         defaultValue={defaultValue}
         readOnly={readOnly}
+        className="bg-white"
       />
       {error?.message && (
         <span className='mt-1 text-xs font-medium text-red-500'>

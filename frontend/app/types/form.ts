@@ -48,7 +48,7 @@ export type IFormField = {
   label: string;
   name: string;
   placeholder?: string;
-  options?: { label: string; value: string }[];
+  options?: { label: string; value: string, disabled?: boolean }[];
   required?: boolean;
   defaultValue?: string;
   className?: string;
