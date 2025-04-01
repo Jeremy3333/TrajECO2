@@ -3,11 +3,11 @@ import React from "react";
 import { useFormContext, ControllerRenderProps } from "react-hook-form";
 import MyInput from "./MyInput";
 import FileInput from "./FileInput";
-import { MySelect } from "./Select";
 import { TextAreaField, TextField } from "./TextField";
 import { OTPInput } from "./OTPInput";
 import { IFormField } from "@/app/types/form";
 import MyRadio from "./MyRadio";
+import RSelect from "./Select";
 
 const mapper = {
   text: MyInput,
@@ -16,7 +16,7 @@ const mapper = {
   password: MyInput,
   otp: OTPInput,
   textarea: TextAreaField,
-  select: MySelect,
+  select: RSelect,
   file: FileInput,
   checkbox: TextField,
   radio: MyRadio
@@ -36,7 +36,7 @@ function FormItemRenderer({
   className?: string;
 }) {
   const {
-    formState: { errors },
+    formState: { errors,},
   } = useFormContext();
 
   const Component = mapper[item.type];
@@ -48,13 +48,13 @@ function FormItemRenderer({
 
   if (item.type === "select") {
     return (
-      <MySelect
+      <RSelect
         field={field}
         options={item.options || []}
         defaultValue={defaultValue}
         readOnly={readOnly}
         label={item.label}
-        error={error}
+        errorMsg={error?.message as string}
       />
     );
   }

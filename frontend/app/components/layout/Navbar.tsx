@@ -13,9 +13,9 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className='bg-[#F2EDE4] dark:bg-[#1A1A1A] transition-colors duration-300'>
+    <nav className='bg-highlight dark:bg-[#1A1A1A] transition-colors duration-300'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-        <div className='flex h-16 items-center justify-between'>
+        <div className='flex flex-1 h-16 items-center justify-between'>
           {/* Logo */}
           <div className='flex items-center'>
             <Link href='/' className='flex-shrink-0'>
@@ -49,8 +49,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-primary text-white dark:bg-primary dark:text-[#1A1A1A]"
-                      : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
+                      ? "bg-secondary text-white dark:bg-secondary dark:text-[#1A1A1A]"
+                      : "text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20",
                     "rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200"
                   )}
                   aria-current={item.current ? "page" : undefined}
@@ -66,13 +66,13 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             <div className='flex items-center space-x-4'>
               <Link
                 href='/login'
-                className='text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                className='text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
               >
                 Se connecter
               </Link>
               <Link
                 href='/signup'
-                className='bg-primary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200'
+                className='bg-secondary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-secondary/90 transition-colors duration-200'
               >
                 Cr&eacute;er un compte
               </Link>
@@ -84,7 +84,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             <button
               type='button'
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className='inline-flex items-center justify-center rounded-md p-2 text-primary dark:text-[#B8D8B8] hover:bg-primary/10 dark:hover:bg-primary/20 focus:outline-none transition-colors duration-200'
+              className='inline-flex items-center justify-center rounded-md p-2 text-secondary dark:text-[#B8D8B8] hover:bg-secondary/10 dark:hover:bg-secondary/20 focus:outline-none transition-colors duration-200'
             >
               <span className='sr-only'>Open main menu</span>
               {mobileMenuOpen ? (
@@ -106,8 +106,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-primary text-white dark:bg-primary dark:text-[#1A1A1A]"
-                      : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
+                      ? "bg-secondary text-white dark:bg-secondary dark:text-[#1A1A1A]"
+                      : "text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20",
                     "block rounded-md px-3 py-2 text-base font-medium transition-colors duration-200"
                   )}
                   aria-current={item.current ? "page" : undefined}
@@ -120,13 +120,13 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
               <div className='space-y-1 px-2'>
                 <Link
                   href='/login'
-                  className='block rounded-md px-3 py-2 text-base font-medium text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20 transition-colors duration-200'
+                  className='block rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'
                 >
                   Se connecter
                 </Link>
                 <Link
                   href='/signup'
-                  className='block rounded-md px-3 py-2 text-base font-medium bg-primary text-white dark:text-white hover:bg-primary/90 transition-colors duration-200'
+                  className='block rounded-md px-3 py-2 text-base font-medium bg-secondary text-white dark:text-white hover:bg-secondary/90 transition-colors duration-200'
                 >
                   Cr&eacute;er un compte
                 </Link>

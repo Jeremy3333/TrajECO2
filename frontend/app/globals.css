@@ -17,10 +17,20 @@
     --background: var(--color-background-light);
     --foreground: #171717;
   }
+  .light {
+    --background: var(--color-background-light);
+    --foreground: #171717;
+    --text-color: var(--color-secondary);
+    --text-color-strong: var(--color-primary);
+    --text-color-weak: var(--color-accent);
+  }
 
   .dark {
     --background: var(--color-background-dark);
     --foreground: #ededed;
+    --text-color: var(--color-accent);
+    --text-color-strong: var(--color-highlight);
+    --text-color-weak: var(--color-secondary);
   }
 }
 

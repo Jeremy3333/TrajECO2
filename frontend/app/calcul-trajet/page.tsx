@@ -1,7 +1,9 @@
 "use client";
 import { z } from "zod";
 import FormRenderer from "../components/forms/FormRenderer";
-import { moyensTransportOptions } from "@/lib/data";
+import { moyensTransportOptions } from "@/lib/utils";
+import { Heading, SubHeading } from "../components/common/Heading";
+import Container from "../components/common/Container";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
@@ -23,6 +25,7 @@ const validationSchema = z.object({
       "moto",
       "trottinette",
       "velo_electrique",
+      "metro",
     ],
     {
       errorMap: () => ({ message: "Le moyen de transport est requis" }),
@@ -38,7 +41,13 @@ export default function Home() {
   }
 
   return (
-    <div className='w-full h-screen flex flex-col justify-center items-center'>
+    <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
+      <Container >
+        <Heading>Calculer l&rsquo;émission CO2 de son trajet</Heading>
+        <SubHeading>
+          Évaluez l&apos;empreinte carbone de vos trajets quotidiens
+        </SubHeading>
+      </Container>
       <FormRenderer
         validationSchema={validationSchema}
         fields={[
@@ -60,28 +69,23 @@ export default function Home() {
             type: "select",
             options: [
               { value: "terrestre", label: "Terrestre" },
-              { value: "maritime", label: "Maritime" },
+              { value: "maritime", label: "Maritime", disabled: true },
             ],
           },
           {
             name: "moyenTransport",
             label: "Moyen de transport",
             type: "select",
-            options:moyensTransportOptions,
-          }
+            options: moyensTransportOptions,
+          },
         ]}
         handleFormSubmit={handleFormSubmit}
-        initialValues={{
-          pointDepart: "",
-          pointArrive: "",
-          typeTrajet: "terrestre",
-          moyenTransport: "tram",
-        }}
+        initialValues={{}}
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}
         updating={false}
       />
-    </div>
+    </Container>
   );
 }
