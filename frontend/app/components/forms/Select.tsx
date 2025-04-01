@@ -104,7 +104,7 @@ const RSelect = ({
                 ? red500
                 : theme === "dark"
                 ? darkBorder
-                : accent,
+                : "#333",
               borderWidth: isFocused ? 2 : 1,
               backgroundColor: readOnly
                 ? theme === "dark"
