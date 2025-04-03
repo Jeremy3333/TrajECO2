@@ -19,10 +19,19 @@ import java.net.http.HttpResponse;
 
 @RestController
 @RequestMapping("/map")
-/**
- * Controller for handling map-related requests.
- */
 public class MapController {
+
+    private final HttpClient httpClient;
+
+    // Constructor for dependency injection
+    public MapController(HttpClient httpClient) {
+        this.httpClient = httpClient;
+    }
+
+    // Default constructor with default HttpClient
+    public MapController() {
+        this(HttpClient.newHttpClient());
+    }
 
     /**
      * Get the geographical coordinates of an address.
@@ -46,7 +55,7 @@ public class MapController {
                     .build();
 
             HttpResponse<String> response;
-            response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             ObjectMapper mapper = new ObjectMapper();
 
