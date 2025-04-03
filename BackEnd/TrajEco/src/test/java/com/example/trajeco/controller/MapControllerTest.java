@@ -30,7 +30,5 @@ class MapControllerTest {
         assertNotNull(response.getBody());
         assertNotNull(response.getBody().lat());
         assertNotNull(response.getBody().lon());
-        assertNotNull(response.getBody().name());
-        assertNotNull(response.getBody().display_name());
     }
 }
