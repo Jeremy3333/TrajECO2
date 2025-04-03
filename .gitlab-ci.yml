@@ -75,6 +75,11 @@ backend_test:
     - ./ci/setup-mvn-proxy.sh
   script:
     - mvn test --batch-mode
+  variables:
+    # Add these variables to configure HTTP client behavior
+    MAVEN_OPTS: "-Djava.net.preferIPv4Stack=true -Djava.net.useSystemProxies=true"
+    # Optional: Add a timeout for the HTTP requests
+    HTTP_TIMEOUT: "5000"
 
 backend_deploy:
   stage: deploy
