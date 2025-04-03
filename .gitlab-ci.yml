@@ -74,6 +74,7 @@ backend_test:
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
   script:
+    - ping nominatim.openstreetmap.org
     - mvn test -X --batch-mode
 
 backend_deploy:
