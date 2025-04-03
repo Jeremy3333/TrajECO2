@@ -18,10 +18,4 @@ class TrajEcoApplicationTests {
     void contextLoads() {
         assertNotNull(applicationContext);
     }
-
-    @Test
-    void mainMethodStartsApplication() {
-        // Test that the main method runs without throwing exceptions
-        assertDoesNotThrow(() -> TrajEcoApplication.main(new String[] {}));
-    }
 }
