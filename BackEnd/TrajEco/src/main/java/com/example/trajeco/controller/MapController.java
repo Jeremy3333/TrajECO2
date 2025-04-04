@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -47,38 +48,47 @@ public class MapController {
             return ResponseEntity.badRequest().build();
         }
         String addressUrl = URLEncoder.encode(adresses.address(), StandardCharsets.UTF_8);
+        String url = "https://nominatim.openstreetmap.org/search?&format=json&limit=1&q=" + addressUrl;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .method("GET", HttpRequest.BodyPublishers.noBody())
+                .build();
+
+        HttpResponse<String> response;
         try {
-            String url = "https://nominatim.openstreetmap.org/search?&format=json&limit=1&q=" + addressUrl;
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .method("GET", HttpRequest.BodyPublishers.noBody())
-                    .build();
-
-            HttpResponse<String> response;
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException | InterruptedException e) {
+            System.err.println("Error sending HTTP request: " + e.getMessage());
 
-            ObjectMapper mapper = new ObjectMapper();
-
-            JsonNode root = mapper.readTree(response.body());
-            JsonNode firstResult;
-
-            if (root.isArray() && !root.isEmpty()) {
-                firstResult = root.get(0);
-            } else {
-                return ResponseEntity.status(404).build();
+            // For InterruptedException, preserve the interrupt status
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
             }
-            String lat = firstResult.get("lat").asText();
-            String lon = firstResult.get("lon").asText();
-            String name = firstResult.get("name").asText();
-            String display_name = firstResult.get("display_name").asText();
 
+            return ResponseEntity.internalServerError().build();
+        }
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root;
+        try {
+            root = mapper.readTree(response.body());
+        } catch (IOException e) {
+            System.err.println("there has been an IOException" + e.getMessage());
+            return ResponseEntity.status(500).build();
+        }
+        JsonNode firstResult;
 
-            return ResponseEntity.ok(new geoCoordsResponseDTO(lat, lon, name, display_name));
-
-        } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
+        if (root.isArray() && !root.isEmpty()) {
+            firstResult = root.get(0);
+        } else {
             return ResponseEntity.status(404).build();
         }
+        String lat = firstResult.get("lat").asText();
+        String lon = firstResult.get("lon").asText();
+        String name = firstResult.get("name").asText();
+        String display_name = firstResult.get("display_name").asText();
+
+
+        return ResponseEntity.ok(new geoCoordsResponseDTO(lat, lon, name, display_name));
     }
 }
