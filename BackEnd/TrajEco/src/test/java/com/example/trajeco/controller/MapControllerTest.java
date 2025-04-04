@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -28,6 +29,13 @@ class MapControllerTest {
     private MapController mapController;
 
     @Test
+    void geoCoordsWithNoBodyError400() {
+        MapController mapController = new MapController();
+        var response = mapController.geoCoords(null);
+        assertEquals(400, response.getStatusCode().value());
+    }
+
+    @Test
     void geoCoordsWithNullAddressError400() {
         MapController mapController = new MapController();
         addressDTO adresses = new addressDTO(null);
@@ -41,6 +49,48 @@ class MapControllerTest {
         addressDTO adresses = new addressDTO("");
         var response = mapController.geoCoords(adresses);
         assertEquals(400, response.getStatusCode().value());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoCoordsResponseIOExeptionError500() throws Exception {
+        // Mock the response to throw an IOException
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenThrow(new IOException("Network error"));
+
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        var response = mapController.geoCoords(adresses);
+
+        assertEquals(500, response.getStatusCode().value());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoCoordsResponseInterruptedExceptionError500() throws Exception {
+        // Mock the response to throw an InterruptedException
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenThrow(new InterruptedException("Network error"));
+
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        var response = mapController.geoCoords(adresses);
+
+        assertEquals(500, response.getStatusCode().value());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoCoordsMapperIOExceptionError500() throws Exception {
+        // Mock the response with a valid body but invalid JSON
+        String mockResponse = "Invalid JSON";
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(httpResponse);
+
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        var response = mapController.geoCoords(adresses);
+
+        assertEquals(500, response.getStatusCode().value());
     }
 
     @SuppressWarnings("unchecked")
