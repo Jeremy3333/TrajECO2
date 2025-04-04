@@ -18,7 +18,7 @@ export default function Home() {
     <main className='w-full mx-auto pb-4 md:pb-20'>
       {/* Hero Section */}
       <Container className='max-w-7xl px-4 sm:px-6 lg:px-8 mx-auto py-5 md:py-12 '>
-        <div className='flex flex-col md:flex-row gap-8 md:gap-12 items-center'>
+        <div className='flex flex-col md:flex-row gap-8 md:gap-12 items-end'>
           <div className='w-full md:w-1/2'>
             <div className='relative w-full h-[250px] sm:h-[300px] md:h-[350px] lg:h-[400px]'>
               <Image
@@ -32,11 +32,11 @@ export default function Home() {
           </div>
           <div className='w-full md:w-1/2'>
             <Container className='items-center md:items-start gap-2.5'>
-              <Heading className='text-xl md:text-3xl leading-tight font-bold text-primary dark:text-highlight'>
-                Optimisez vos trajets avec TrajEco
+              <Heading className='text-xl md:text-5xl leading-tight font-bold text-primary dark:text-highlight text-left'>
+                Optimisez vos trajets avec TrajECO<sub>2</sub>
               </Heading>
-              <SubHeading className='text-sm md:text-base text-gray-600 mb-6 dark:text-gray-300'>
-                Comparez les émissions de CO<sub>2</sub> de vos trajets et
+              <SubHeading className='text-sm md:text-base text-gray-600 mb-6 dark:text-gray-300 text-left'>
+                Comparez les équivalents de CO<sub>2</sub> de vos trajets et
                 choisissez le transport le plus écologique
               </SubHeading>
               <Container className='flex-col sm:flex-row gap-4 w-full'>
@@ -48,8 +48,8 @@ export default function Home() {
                   Calculer mes émissions
                 </Button>
                 <Button
-                  variant='outline'
-                  className='w-full sm:w-auto text-base md:text-lg py-4 px-6 rounded-xl border border-secondary hover:border-primary hover:ring ring-primary font-medium transition-colors'
+                  variant={"default"}
+                  className='w-full sm:w-auto text-base md:text-lg py-4 px-6 rounded-xl bg-highlight hover:bg-highlight_dark hover:text-accent font-medium transition-colors'
                 >
                   Comparer les trajets
                 </Button>
@@ -136,7 +136,7 @@ const FeatureCard = ({
           />
         </div>
       </div>
-      <h3 className='text-lg font-semibold mb-3'>{title}</h3>
+      <h3 className='text-lg text-primary font-semibold mb-3'>{title}</h3>
       <p className='text-gray-600 dark:text-gray-300 text-justify leading-norma text-sm md:text-base'>{description}</p>
     </div>
   );
