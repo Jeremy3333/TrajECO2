@@ -3,7 +3,6 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import AppLayout from "./components/layout/AppLayout";
 import ThemeProvider from "./theme/theme-provider";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import QueryProvider from "./provider/QueryProvider";
 
 const montserrat = Montserrat({
@@ -25,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en' suppressHydrationWarning>
-      <body className={montserrat.className}>
+      <body className={montserrat.className} suppressHydrationWarning>
         <QueryProvider>
           <ThemeProvider
             attribute='class'
