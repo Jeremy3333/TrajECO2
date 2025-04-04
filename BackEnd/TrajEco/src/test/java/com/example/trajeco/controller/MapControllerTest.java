@@ -43,6 +43,7 @@ class MapControllerTest {
         assertEquals(400, response.getStatusCode().value());
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void geoCoordsWithValidAddress() throws Exception {
         // Mock the response
@@ -61,6 +62,7 @@ class MapControllerTest {
         assertEquals("-122.084", response.getBody().lon());
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void geoCoordsWhenApiReturnsEmptyResponse() throws Exception {
         // Mock empty response

@@ -15,6 +15,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 
 
 @RestController
@@ -45,7 +46,7 @@ public class MapController {
         if (adresses == null || adresses.address() == null || adresses.address().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        String addressUrl = URLEncoder.encode(adresses.address());
+        String addressUrl = URLEncoder.encode(adresses.address(), StandardCharsets.UTF_8);
         try {
             String url = "https://nominatim.openstreetmap.org/search?&format=json&limit=1&q=" + addressUrl;
 
