@@ -77,7 +77,7 @@ public class MapController {
             return ResponseEntity.ok(new geoCoordsResponseDTO(lat, lon, name, display_name));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Error: " + e.getMessage());
             return ResponseEntity.status(404).build();
         }
     }
