@@ -3,6 +3,7 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import AppLayout from "./components/layout/AppLayout";
 import ThemeProvider from "./theme/theme-provider";
+import QueryProvider from "./provider/QueryProvider";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -23,15 +24,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en' suppressHydrationWarning>
-      <body className={montserrat.className}>
-        <ThemeProvider
-          attribute='class'
-          defaultTheme='system'
-          enableSystem
-          disableTransitionOnChange
-        >
-          <AppLayout>{children}</AppLayout>
-        </ThemeProvider>
+      <body className={montserrat.className} suppressHydrationWarning>
+        <QueryProvider>
+          <ThemeProvider
+            attribute='class'
+            defaultTheme='system'
+            enableSystem
+            disableTransitionOnChange
+          >
+            <AppLayout>{children}</AppLayout>
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   );

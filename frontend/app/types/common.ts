@@ -12,4 +12,6 @@ export const moyensTransport = [
   "trottinette",
   "velo_electrique",
   "metro",
-];
+] as const;
+
+export type TransportMode = (typeof moyensTransport)[number];

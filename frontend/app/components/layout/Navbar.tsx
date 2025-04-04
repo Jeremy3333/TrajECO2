@@ -49,8 +49,8 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-secondary text-white dark:bg-secondary dark:text-[#1A1A1A]"
-                      : "text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20",
+                      ? "bg-secondary text-white dark:bg-primary dark:text-[#1A1A1A]"
+                      : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
                     "rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200"
                   )}
                   aria-current={item.current ? "page" : undefined}
@@ -66,13 +66,13 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             <div className='flex items-center space-x-4'>
               <Link
                 href='/login'
-                className='text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                className='text-primary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
               >
                 Se connecter
               </Link>
               <Link
                 href='/signup'
-                className='bg-secondary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-secondary/90 transition-colors duration-200'
+                className='bg-secondary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200'
               >
                 Cr&eacute;er un compte
               </Link>
