@@ -1,5 +1,5 @@
 import { ControllerRenderProps } from "react-hook-form";
-import { cn } from "@/app/lib/utils";
+import { cn } from "@/lib/utils";
 import React from "react";
 
 export type RadioOption = {

@@ -1,4 +1,4 @@
-import { cn } from "@/app/lib/utils";
+import { cn } from "@/lib/utils";
 import { RadioProps } from "@/app/types/form";
 import { useFormContext } from "react-hook-form";
 

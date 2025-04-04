@@ -35,7 +35,7 @@ const validationSchema = z.object({
 
 type FormData = z.infer<typeof validationSchema>;
 
-export default function Home() {
+export default function CalculTrajet() {
   async function handleFormSubmit(data: FormData) {
     console.log(data);
   }
