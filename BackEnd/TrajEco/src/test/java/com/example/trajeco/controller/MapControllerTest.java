@@ -3,6 +3,9 @@ package com.example.trajeco.controller;
 import com.example.trajeco.dto.AddressDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -11,6 +14,7 @@ import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -78,35 +82,42 @@ class MapControllerTest {
     }
 
     @SuppressWarnings("unchecked")
-    @Test
-    void geoCoordsMapperIOExceptionError500() throws Exception {
-        // Mock the response with a valid body but invalid JSON
-        String mockResponse = "Invalid JSON";
-
+    @ParameterizedTest
+    @MethodSource("geoCoordsTestCases")
+    void geoCoordsParameterizedTest(String description, String mockResponse, AddressDTO address, int expectedStatus) throws Exception {
         when(httpResponse.body()).thenReturn(mockResponse);
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(httpResponse);
 
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        var response = mapController.geoCoords(adresses);
+        var response = mapController.geoCoords(address);
 
-        assertEquals(500, response.getStatusCode().value());
+        assertEquals(expectedStatus, response.getStatusCode().value(), description);
     }
 
-    @SuppressWarnings("unchecked")
-    @Test
-    void geoCoordsWithValidAddressButNoArrayInResponseError404() throws Exception {
-        // Mock the response
-        String mockResponse = "{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}";
+    private static Stream<Arguments> geoCoordsTestCases() {
+        AddressDTO validAddress = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        AddressDTO invalidAddress = new AddressDTO("Invalid Address");
 
-        when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        var response = mapController.geoCoords(adresses);
-
-        assertEquals(404, response.getStatusCode().value());
+        return Stream.of(
+                Arguments.of(
+                        "Should return 500 when response contains invalid JSON",
+                        "Invalid JSON",
+                        validAddress,
+                        500
+                ),
+                Arguments.of(
+                        "Should return 404 when response is valid JSON but not in expected array format",
+                        "{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}",
+                        validAddress,
+                        404
+                ),
+                Arguments.of(
+                        "Should return 404 when API returns empty response",
+                        "[]",
+                        invalidAddress,
+                        404
+                )
+        );
     }
 
     @SuppressWarnings("unchecked")
@@ -126,21 +137,5 @@ class MapControllerTest {
         assertNotNull(response.getBody());
         assertEquals("37.422", response.getBody().lat());
         assertEquals("-122.084", response.getBody().lon());
-    }
-
-    @SuppressWarnings("unchecked")
-    @Test
-    void geoCoordsWhenApiReturnsEmptyResponse() throws Exception {
-        // Mock empty response
-        String mockResponse = "[]";
-
-        when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        AddressDTO adresses = new AddressDTO("Invalid Address");
-        var response = mapController.geoCoords(adresses);
-
-        assertEquals(404, response.getStatusCode().value());
     }
 }
