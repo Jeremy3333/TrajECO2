@@ -1,11 +1,9 @@
 package com.example.trajeco.controller;
 
-import com.example.trajeco.dto.AddressDTO;
-import com.example.trajeco.dto.GeoCoordsResponseDTO;
+import com.example.trajeco.dto.addressDTO;
+import com.example.trajeco.dto.geoCoordsResponseDTO;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,8 +23,6 @@ import java.nio.charset.StandardCharsets;
 @RequestMapping("/map")
 public class MapController {
 
-    Logger logger = LoggerFactory.getLogger(MapController.class);
-
     private final HttpClient httpClient;
 
     // Constructor for dependency injection
@@ -45,8 +41,8 @@ public class MapController {
      * @return ResponseEntity with the coordinates or an error response
      */
     @GetMapping(value = "geoCoords")
-    public ResponseEntity<GeoCoordsResponseDTO> geoCoords(
-            @RequestBody AddressDTO adresses
+    public ResponseEntity<geoCoordsResponseDTO> geoCoords(
+            @RequestBody addressDTO adresses
     ) {
         if (adresses == null || adresses.address() == null || adresses.address().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
@@ -63,7 +59,7 @@ public class MapController {
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e) {
-            logger.error("Error sending HTTP request: {}", e.getMessage());
+            System.err.println("Error sending HTTP request: " + e.getMessage());
 
             // For InterruptedException, preserve the interrupt status
             if (e instanceof InterruptedException) {
@@ -77,7 +73,7 @@ public class MapController {
         try {
             root = mapper.readTree(response.body());
         } catch (IOException e) {
-            logger.error("there has been an IOException {}", e.getMessage());
+            System.err.println("there has been an IOException" + e.getMessage());
             return ResponseEntity.status(500).build();
         }
         JsonNode firstResult;
@@ -93,6 +89,6 @@ public class MapController {
         String display_name = firstResult.get("display_name").asText();
 
 
-        return ResponseEntity.ok(new GeoCoordsResponseDTO(lat, lon, name, display_name));
+        return ResponseEntity.ok(new geoCoordsResponseDTO(lat, lon, name, display_name));
     }
 }

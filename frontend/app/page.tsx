@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "./components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Heading, SubHeading } from "./components/common/Heading";
 import Container from "./components/common/Container";
 import { useRouter } from "next/navigation";
