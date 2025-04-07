@@ -40,18 +40,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className='flex flex-col min-h-screen bg-accent dark:bg-gray-900'>
       <Navbar navigation={memoizedNavigation} />
-
-      {/* Main content with proper padding to prevent footer overlap */}
-      <main className='flex-grow pb-16'>{children}</main>
-
-      <div className='fixed bottom-4 right-4 z-10'>
+      <main className=''>{children}</main>
+      <div className='fixed bottom-4 right-4'>
         <ThemeToggle />
       </div>
-
-      {/* Footer with higher z-index to ensure it's above map components */}
-      <footer className='bg-primary text-white py-6 z-20 relative'>
+      <footer className='mt-auto bg-primary text-white py-6 pb-14 sm:pb-6'>
         <div className='flex flex-col lg:flex-row items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-0'>
-          <div className='flex flex-wrap justify-center gap-4 text-xs md:text-sm mb-6 lg:mb-0'>
+          <div className='flex justify-center space-x-6 text-xs md:text-sm mb-6 lg:mb-0'>
             <a href='#' className='hover:underline'>
               Vie privée
             </a>

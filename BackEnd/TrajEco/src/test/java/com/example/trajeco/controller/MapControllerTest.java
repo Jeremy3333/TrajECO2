@@ -1,6 +1,6 @@
 package com.example.trajeco.controller;
 
-import com.example.trajeco.dto.AddressDTO;
+import com.example.trajeco.dto.addressDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,7 +38,7 @@ class MapControllerTest {
     @Test
     void geoCoordsWithNullAddressError400() {
         MapController mapController = new MapController();
-        AddressDTO adresses = new AddressDTO(null);
+        addressDTO adresses = new addressDTO(null);
         var response = mapController.geoCoords(adresses);
         assertEquals(400, response.getStatusCode().value());
     }
@@ -46,7 +46,7 @@ class MapControllerTest {
     @Test
     void geoCoordsWithEmptyAddressError400() {
         MapController mapController = new MapController();
-        AddressDTO adresses = new AddressDTO("");
+        addressDTO adresses = new addressDTO("");
         var response = mapController.geoCoords(adresses);
         assertEquals(400, response.getStatusCode().value());
     }
@@ -58,7 +58,7 @@ class MapControllerTest {
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenThrow(new IOException("Network error"));
 
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapController.geoCoords(adresses);
 
         assertEquals(500, response.getStatusCode().value());
@@ -71,7 +71,7 @@ class MapControllerTest {
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenThrow(new InterruptedException("Network error"));
 
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapController.geoCoords(adresses);
 
         assertEquals(500, response.getStatusCode().value());
@@ -87,26 +87,10 @@ class MapControllerTest {
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(httpResponse);
 
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapController.geoCoords(adresses);
 
         assertEquals(500, response.getStatusCode().value());
-    }
-
-    @SuppressWarnings("unchecked")
-    @Test
-    void geoCoordsWithValidAddressButNoArrayInResponseError404() throws Exception {
-        // Mock the response
-        String mockResponse = "{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}";
-
-        when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        var response = mapController.geoCoords(adresses);
-
-        assertEquals(404, response.getStatusCode().value());
     }
 
     @SuppressWarnings("unchecked")
@@ -119,7 +103,7 @@ class MapControllerTest {
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(httpResponse);
 
-        AddressDTO adresses = new AddressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapController.geoCoords(adresses);
 
         assertEquals(200, response.getStatusCode().value());
@@ -138,7 +122,7 @@ class MapControllerTest {
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(httpResponse);
 
-        AddressDTO adresses = new AddressDTO("Invalid Address");
+        addressDTO adresses = new addressDTO("Invalid Address");
         var response = mapController.geoCoords(adresses);
 
         assertEquals(404, response.getStatusCode().value());

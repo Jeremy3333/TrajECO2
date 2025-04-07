@@ -1,7 +1,7 @@
 "use client";
 
 import Loading from "../common/Loading";
-import { cn } from "@/lib/utils";
+import { cn } from "@/app/lib/utils";
 import { Button } from "../ui/button";
 import { useFormContext } from "react-hook-form";
 

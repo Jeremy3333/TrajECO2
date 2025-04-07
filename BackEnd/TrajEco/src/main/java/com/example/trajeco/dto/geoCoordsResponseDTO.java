@@ -7,7 +7,7 @@ package com.example.trajeco.dto;
  * @param name String name
  * @param display_name String display name (formatted address)
  */
-public record GeoCoordsResponseDTO(
+public record geoCoordsResponseDTO(
         String lat,
         String lon,
         String name,
