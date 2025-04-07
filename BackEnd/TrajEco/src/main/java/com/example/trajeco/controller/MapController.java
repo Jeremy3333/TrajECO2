@@ -90,9 +90,9 @@ public class MapController {
         String lat = firstResult.get("lat").asText();
         String lon = firstResult.get("lon").asText();
         String name = firstResult.get("name").asText();
-        String display_name = firstResult.get("display_name").asText();
+        String displayName = firstResult.get("display_name").asText();
 
 
-        return ResponseEntity.ok(new GeoCoordsResponseDTO(lat, lon, name, display_name));
+        return ResponseEntity.ok(new GeoCoordsResponseDTO(lat, lon, name, displayName));
     }
 }
