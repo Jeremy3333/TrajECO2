@@ -1,10 +1,13 @@
 package com.example.trajeco.controller;
 
+import com.example.trajeco.Service.MapService;
 import com.example.trajeco.dto.addressDTO;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
@@ -18,6 +21,17 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class MapControllerTest {
+    private MapService mapService;
+    private MapController mapController;
+    
+
+    @BeforeEach
+    public void setUp() {
+        mapService = Mockito.mock(MapService.class);
+
+        mapController = new MapController(mapService); // Pass the mock to the controller
+    }
+
 
     @Mock
     private HttpClient httpClient;
@@ -25,19 +39,17 @@ class MapControllerTest {
     @Mock
     private HttpResponse<String> httpResponse;
 
-    @InjectMocks
-    private MapController mapController;
 
     @Test
     void geoCoordsWithNoBodyError400() {
-        MapController mapController = new MapController();
+        MapController mapController = new MapController(mapService);
         var response = mapController.geoCoords(null);
         assertEquals(400, response.getStatusCode().value());
     }
 
     @Test
     void geoCoordsWithNullAddressError400() {
-        MapController mapController = new MapController();
+        MapController mapController = new MapController(mapService);
         addressDTO adresses = new addressDTO(null);
         var response = mapController.geoCoords(adresses);
         assertEquals(400, response.getStatusCode().value());
@@ -45,7 +57,7 @@ class MapControllerTest {
 
     @Test
     void geoCoordsWithEmptyAddressError400() {
-        MapController mapController = new MapController();
+        MapController mapController = new MapController(mapService);
         addressDTO adresses = new addressDTO("");
         var response = mapController.geoCoords(adresses);
         assertEquals(400, response.getStatusCode().value());
