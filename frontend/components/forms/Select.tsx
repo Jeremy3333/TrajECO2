@@ -34,6 +34,7 @@ type SelectProps = {
   errorMsg?: string;
   label?: string;
   value?: string | string[] | null;
+  required?: boolean;
 };
 
 const RSelect = ({
@@ -43,27 +44,27 @@ const RSelect = ({
   errorMsg,
   readOnly,
   label,
+  required, 
   isMulti = false,
 }: SelectProps) => {
   const { theme } = useTheme();
-  // Fixed theValue to properly match with options structure
+  console.log("RSelect required", required);
+
   const theValue = useMemo(() => {
     if (!field.value) return null;
 
-    // Cast options to expected format for comparison
+
     const formattedOptions = options as unknown as Array<
       | { label: string; value: string; disabled?: boolean }
       | GroupBase<{ label: string; value: string; disabled?: boolean }>
     >;
 
     if (isMulti) {
-      // Filter options where the value is included in field.value array
       return formattedOptions?.filter(
         (option) => "value" in option && field.value.includes(option.value)
       );
     }
 
-    // Find the option where value matches field.value
     return formattedOptions?.find(
       (option) => "value" in option && option.value === field.value
     );

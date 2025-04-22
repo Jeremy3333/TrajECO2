@@ -7,13 +7,8 @@ import { NavItem } from "@/types/navigation";
 import ThemeToggle from "@/lib/theme/theme-toggle";
 import { useUserStore } from "@/store/userStore";
 
-const publicRoutes = [
-  "/",
-  "/login",
-  "/signup",
-  "/carte",
-  "/calcul-trajet",
-  "/contact",
+const authenticatedRoutes = [
+  "/enrichir",
 ];
 
 const navigation: NavItem[] = [
@@ -35,7 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     syncFromCookie();
 
     // Check if the current route requires authentication
-    const isPublicRoute = publicRoutes.includes(pathname);
+    const isPublicRoute = !authenticatedRoutes.includes(pathname);
 
     // If user is not authenticated and trying to access a protected route, redirect to login
     if (!isAuthenticated && !isPublicRoute) {

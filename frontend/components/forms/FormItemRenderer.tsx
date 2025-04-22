@@ -51,11 +51,13 @@ function FormItemRenderer({
     return (
       <RSelect
         field={field}
+        // @ts-ignore
         options={item.options || []}
         defaultValue={defaultValue}
         readOnly={readOnly}
         label={item.label}
         errorMsg={error?.message as string}
+        required={item.required}
       />
     );
   }
@@ -70,19 +72,13 @@ function FormItemRenderer({
         required={item.required}
         orientation={item.orientation || "vertical"}
         className={className}
+        defaultValue={defaultValue}
       />
     );
   }
 
   return (
     <Component
-    // {...(["text", "number", "email", "password"].includes(item.type)
-    //   ? {
-    //       placeholder: `Enter ${item.label}`,
-    //       type: item.type,
-    //       ...(item.type === "number" ? { min: 0, step: 50 } : {}),
-    //     }
-    //   : {})}
     required={item.required || true}
     field={field}
     defaultValue={defaultValue}

@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  //   MapContainer,
-  //   TileLayer,
-  //   Marker,
-  // Polyline,
   useMap,
-  // Popup,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -36,7 +31,7 @@ function getRouteColor(mode: string) {
     "cycling-electric": "#ff00ff",
   };
 
-  //@ts-ignore
+  // @ts-ignore
   return colors[mode] || "#3388ff";
 }
 
