@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
 import AppLayout from "@/components/layout/AppLayout";
-import ThemeProvider from "./theme/theme-provider";
-import QueryProvider from "./provider/QueryProvider";
-import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import ThemeProvider from "../lib/theme/theme-provider";
+import QueryProvider from "@/components/provider/QueryProvider";
+
 
 const montserrat = Montserrat({
   subsets: ["latin"],

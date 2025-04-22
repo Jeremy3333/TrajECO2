@@ -83,8 +83,6 @@ export default function Home() {
         initialValues={{}}
         readOnly={false}
         className='w-full max-w-md'
-        hasGridLayout={false}
-        updating={false}
       />
     </Container>
   );

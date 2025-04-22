@@ -1,6 +1,6 @@
 "use client";
 import { z } from "zod";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
@@ -31,11 +31,9 @@ type FormData = z.infer<typeof validationSchema>;
 export default function SignUp() {
   const { login } = useUserStore();
   const { push } = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleFormSubmit(data: FormData) {
+  const handleFormSubmit = useCallback(async (data: FormData) => {
     try {
-      setIsSubmitting(true);
       
       // API call to register the user
       const response = await fetch("/api/signup", {
@@ -72,10 +70,8 @@ export default function SignUp() {
         description: error.message || "Une erreur est survenue lors de l'inscription",
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+    } 
+  }, []);
 
   return (
     <Container className="w-full h-full mt-8 md:mt-12 items-center justify-center gap-12 py-5 md:py-8">
@@ -111,8 +107,6 @@ export default function SignUp() {
         initialValues={{}}
         readOnly={false}
         className="w-full max-w-md"
-        hasGridLayout={false}
-        updating={isSubmitting}
       />
       <div className="mt-4 text-center">
         <p>

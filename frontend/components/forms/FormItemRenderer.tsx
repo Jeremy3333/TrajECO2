@@ -5,7 +5,7 @@ import MyInput from "./MyInput";
 import FileInput from "./FileInput";
 import { TextAreaField, TextField } from "./TextField";
 import { OTPInput } from "./OTPInput";
-import { IFormField } from "@/app/types/form";
+import { IFormField } from "@/types/form";
 import MyRadio from "./MyRadio";
 import RSelect from "./Select";
 
@@ -90,6 +90,10 @@ function FormItemRenderer({
     label={item.label}
     error={error}
     className={className}
+    placeholder={item.placeholder || `Enter ${item.label}`}
+    type={item.type}
+    // @ts-ignore
+    options={item.options || []}
     />
   );
 }

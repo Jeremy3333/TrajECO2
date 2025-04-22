@@ -1,5 +1,5 @@
 "use client";
-import { IFormField } from "@/app/types/form";
+import { IFormField } from "@/types/form";
 import { useTheme } from "next-themes";
 import React, { useMemo } from "react";
 import { ControllerRenderProps } from "react-hook-form";

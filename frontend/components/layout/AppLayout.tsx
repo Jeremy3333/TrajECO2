@@ -3,8 +3,8 @@
 import { ReactNode, useEffect, useMemo } from "react";
 import Navbar from "./Navbar";
 import { usePathname, useRouter } from "next/navigation";
-import { NavItem } from "@/app/types/navigation";
-import ThemeToggle from "@/app/theme/theme-toggle";
+import { NavItem } from "@/types/navigation";
+import ThemeToggle from "@/lib/theme/theme-toggle";
 import { useUserStore } from "@/store/userStore";
 
 const publicRoutes = [

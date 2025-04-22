@@ -1,5 +1,5 @@
-import { cn } from "@/app/lib/utils";
-import { RadioProps } from "@/app/types/form";
+import { cn } from "@/lib/utils";
+import { RadioProps } from "@/types/form";
 import { useFormContext } from "react-hook-form";
 
 const Radio: React.FC<RadioProps> = ({

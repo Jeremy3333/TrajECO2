@@ -12,8 +12,8 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormItemRenderer from "./FormItemRenderer";
 import SubmitButton from "./SubmitButton";
-import { IFormField } from "@/app/types/form";
-import { cn } from "@/app/lib/utils";
+import { IFormField } from "@/types/form";
+import { cn } from "@/lib/utils";
 
 export type Fields = IFormField[];
 
@@ -23,7 +23,6 @@ function FormRenderer<T extends z.ZodType>({
   initialValues,
   readOnly,
   handleFormSubmit,
-  updating = false,
   className = "",
   hasGridLayout = false,
 }: {
@@ -33,7 +32,6 @@ function FormRenderer<T extends z.ZodType>({
   readOnly?: boolean;
   className?: string;
   handleFormSubmit: (data: z.infer<T>) => Promise<void>;
-  updating?: boolean;
   hasGridLayout?: boolean;
 }) {
   const methods = useForm<z.infer<T>>({
@@ -97,11 +95,11 @@ function FormRenderer<T extends z.ZodType>({
         {!readOnly && (
           <>
             <SubmitButton
-              disabled={methods.formState.isSubmitting || updating}
+              disabled={methods.formState.isSubmitting}
               fullWidth
               className='mt-4'
               title={"Envoyer"}
-              loading={methods.formState.isSubmitting || updating}
+              loading={methods.formState.isSubmitting}
               variant='solid'
             />
           </>

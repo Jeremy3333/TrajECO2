@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { X, Menu } from "lucide-react";
-import { NavItem } from "@/app/types/navigation";
+import { NavItem } from "@/types/navigation";
 
 function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(" ");

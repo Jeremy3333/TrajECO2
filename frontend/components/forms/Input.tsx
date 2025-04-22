@@ -1,5 +1,5 @@
-import { cn } from "@/app/lib/utils";
-import { InputProps } from "@/app/types/form";
+import { cn } from "@/lib/utils";
+import { InputProps } from "@/types/form";
 import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
