@@ -83,7 +83,7 @@ public class MapService {
 
         String lat = firstResult.get("lat").asText();
         String lon = firstResult.get("lon").asText();
-        String name = firstResult.has("name") ? firstResult.get("name").asText() : null;
+        String name = firstResult.get("name").asText();
         String display_name = firstResult.get("display_name").asText();
 
         return ResponseEntity.ok(new geoCoordsResponseDTO(lat, lon, name, display_name));
@@ -147,7 +147,7 @@ public class MapService {
                     JsonNode firstRoute = routes.get(0);
                     if (firstRoute.has("legs")) {
                         JsonNode legs = firstRoute.get("legs");
-                        if (legs.size() > 0) {
+                        if (!legs.isEmpty()) {
                             JsonNode firstLeg = legs.get(0);
                             String distance = null;
                             String duration = null;
@@ -172,16 +172,14 @@ public class MapService {
                                     stepInfoList.add(new directionsResponseDto.StepInfo(stepMode, stepDistance, stepDuration, stepInstructions));
                                 }
 
-                                directionsResponseDto directionsResponse = new directionsResponseDto(
+                                return new directionsResponseDto(
                                     numberOfRoutes,
                                     distance,
                                     duration,
                                     transportMode,
                                     steps.size(),
                                     stepInfoList
-                                );
-
-                                return directionsResponse; // Return the DTO
+                                ); // Return the DTO
                             } else {
                                 System.out.println("No steps found in the first leg.");
                             }
@@ -198,7 +196,7 @@ public class MapService {
 
 return null; // Return null if no valid data is found
         } catch (IOException | InterruptedException e) {
-            e.printStackTrace();
+            System.err.println("Error sending HTTP request: " + e.getMessage());
             return null;
         }
     }

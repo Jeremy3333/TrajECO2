@@ -18,7 +18,6 @@ public class MapController {
 
     // Constructor for dependency injection
     public MapController( MapService mapService) {
-        
         this.mapService = mapService;
     }
 
@@ -37,7 +36,7 @@ public class MapController {
      * @param request directionsRequestDto containing point1, point2, and mode
      * @return ResponseEntity with the directions or an error response
      */
-    @PostMapping(value = "directions")
+    @GetMapping(value = "directions")
     public ResponseEntity<directionsResponseDto> getDirections(@RequestBody directionsRequestDto request) {
         directionsRequestDto directionsRequestDto = new directionsRequestDto(request.point1(), request.point2(), request.mode(), request.transitMode());
         directionsResponseDto directions = mapService.getDirection(directionsRequestDto);
