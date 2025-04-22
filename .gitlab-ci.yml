@@ -74,7 +74,7 @@ backend_test:
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
   script:
-    - mvn test --batch-mode
+    - mvn test --batch-mode -Dspring.profiles.active=test
 
 backend_deploy:
   stage: deploy
@@ -92,7 +92,7 @@ backend_deploy:
     - chmod 400 $CI_SSH_KEY
     - apk add openssh-client
   script: |
-    mvn clean package
+    mvn clean package -Dspring.profiles.active=test -DskipTests
     scp -o StrictHostKeyChecking=no -i $CI_SSH_KEY $CI_PROJECT_DIR/BackEnd/TrajEco/target/TrajEco-0.0.1-SNAPSHOT.war gitlabci@192.168.75.80:/opt/tomcat/webapps/api.war
 
 sonarqube-check:

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
-import { ValidTransportMode } from "@/app/api/trajet";
+import { ValidTransportMode } from "@/api/trajet";
 
 type RouteStep = {
   // Add properties based on the actual step structure
