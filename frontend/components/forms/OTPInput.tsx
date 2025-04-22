@@ -4,7 +4,7 @@ import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@/app/components/ui/input-otp";
+} from "@/components/ui/input-otp";
 
 type Props = {
   field: ControllerRenderProps<any>;

@@ -2,7 +2,7 @@
 
 import Loading from "../common/Loading";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import { useFormContext } from "react-hook-form";
 
 const SubmitButton = ({

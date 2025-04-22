@@ -1,12 +1,12 @@
 "use client";
 import { z } from "zod";
-import FormRenderer from "../components/forms/FormRenderer";
+import FormRenderer from "@/components/forms/FormRenderer";
 import { moyensTransportOptions } from "@/lib/utils";
-import { Heading, SubHeading } from "../components/common/Heading";
-import Container from "../components/common/Container";
+import { Heading, SubHeading } from "@/components/common/Heading";
+import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
-import { calculateTrajetData, transportModeMapping } from "../api/trajet";
 import { useRouter } from "next/navigation";
+import { calculateTrajetData } from "../api/trajet";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),

@@ -2,4 +2,5 @@ export type NavItem = {
   name: string;
   href: string;
   current: boolean;
+  protected?: boolean;
 };

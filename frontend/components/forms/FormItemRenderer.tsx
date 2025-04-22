@@ -43,6 +43,7 @@ function FormItemRenderer({
 
   if (!Component) return null;
 
+
   // Get field error
   const error = errors[field.name];
 
@@ -75,20 +76,20 @@ function FormItemRenderer({
 
   return (
     <Component
-      field={field}
-      defaultValue={defaultValue}
-      readOnly={readOnly}
-      label={item.label}
-      error={error}
-      className={className}
-      required={item.required}
-      {...(["text", "number", "email", "password"].includes(item.type)
-        ? {
-            placeholder: `Enter ${item.label}`,
-            type: item.type,
-            ...(item.type === "number" ? { min: 0, step: 50 } : {}),
-          }
-        : {})}
+    // {...(["text", "number", "email", "password"].includes(item.type)
+    //   ? {
+    //       placeholder: `Enter ${item.label}`,
+    //       type: item.type,
+    //       ...(item.type === "number" ? { min: 0, step: 50 } : {}),
+    //     }
+    //   : {})}
+    required={item.required || true}
+    field={field}
+    defaultValue={defaultValue}
+    readOnly={readOnly}
+    label={item.label}
+    error={error}
+    className={className}
     />
   );
 }

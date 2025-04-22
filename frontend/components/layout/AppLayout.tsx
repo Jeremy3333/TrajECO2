@@ -1,21 +1,47 @@
 "use client";
 
-import { ReactNode, useMemo } from "react";
+import { ReactNode, useEffect, useMemo } from "react";
 import Navbar from "./Navbar";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { NavItem } from "@/app/types/navigation";
 import ThemeToggle from "@/app/theme/theme-toggle";
+import { useUserStore } from "@/store/userStore";
+
+const publicRoutes = [
+  "/",
+  "/login",
+  "/signup",
+  "/carte",
+  "/calcul-trajet",
+  "/contact",
+];
 
 const navigation: NavItem[] = [
   { name: "Accueil", href: "/", current: true },
   { name: "Calculer mon trajet", href: "/calcul-trajet", current: true },
   { name: "Carte", href: "/carte", current: false },
-  { name: "Enrichir", href: "/enrichir", current: false },
-  // { name: "Contact", href: "/contact", current: false },
+  { name: "Enrichir", href: "/enrichir", current: false, protected: true },
+  // { name: "Contact", href: "/contact", current: false }, // Added Contact navigation item
 ] as const;
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { syncFromCookie, isAuthenticated } = useUserStore();
+
+  // Load authentication state from cookie and handle redirection
+  useEffect(() => {
+    // Sync auth state from cookie when component mounts
+    syncFromCookie();
+
+    // Check if the current route requires authentication
+    const isPublicRoute = publicRoutes.includes(pathname);
+
+    // If user is not authenticated and trying to access a protected route, redirect to login
+    if (!isAuthenticated && !isPublicRoute) {
+      router.push("/login");
+    }
+  }, [syncFromCookie, isAuthenticated, pathname, router]);
 
   const memoizedNavigation = useMemo(() => {
     return navigation.map((item) => {
