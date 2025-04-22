@@ -29,7 +29,7 @@ class MapControllerTest {
     public void setUp() {
         mapService = Mockito.mock(MapService.class);
 
-        mapController = new MapController(mapService); // Pass the mock to the controller
+        mapController = new MapController(mapService); 
     }
 
 

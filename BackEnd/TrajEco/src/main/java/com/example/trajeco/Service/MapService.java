@@ -134,7 +134,7 @@ public class MapService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             
-                
+            
 
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.body());
@@ -145,6 +145,8 @@ public class MapService {
 
                 if (numberOfRoutes > 0) {
                     JsonNode firstRoute = routes.get(0);
+                    String overviewPolyline = firstRoute.path("overview_polyline").path("points").asText();
+                    System.out.println("Overview polyline: " + overviewPolyline);
                     if (firstRoute.has("legs")) {
                         JsonNode legs = firstRoute.get("legs");
                         if (legs.size() > 0) {
@@ -178,7 +180,8 @@ public class MapService {
                                     duration,
                                     transportMode,
                                     steps.size(),
-                                    stepInfoList
+                                    stepInfoList,
+                                    overviewPolyline
                                 );
 
                                 return directionsResponse; // Return the DTO

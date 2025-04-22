@@ -10,7 +10,8 @@ public record directionsResponseDto(
     String duration,
     String transportMode,
     int numberOfSteps,
-    List<StepInfo> steps
+    List<StepInfo> steps,
+    String encodedPolyline
 ) {
     public static record StepInfo(
         String mode,
