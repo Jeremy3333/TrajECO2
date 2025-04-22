@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import FormItemRenderer from "./FormItemRenderer";
 import SubmitButton from "./SubmitButton";
 import { IFormField } from "@/app/types/form";
-import { cn } from "@/lib/utils";
+import { cn } from "@/app/lib/utils";
 
 export type Fields = IFormField[];
 
