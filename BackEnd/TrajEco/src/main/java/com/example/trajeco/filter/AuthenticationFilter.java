@@ -41,8 +41,9 @@ public class AuthenticationFilter extends HttpFilter {
 
         // Exclude routes under /map/* and POST /users
         if (url.equals("/users/login") || url.equals("/users/login/google")
-        ||url.startsWith("/map/") || (url.equals("/users") && method.equals("POST"))
-                ) {
+        || url.startsWith("/map/") || (url.equals("/users") && method.equals("POST"))
+        || (url.equals("/emissions") && method.equals("GET"))
+            ) {
                     System.out.println("Skipping authentication for URL: " + url);
             chain.doFilter(request, response);
             return;

@@ -91,6 +91,12 @@ public class JwtTokenProvider {
                 .getBody();
     }
 
+
+
+    public String GetEmailFromGoogleToken(String token) {
+        return "email"; 
+    }
+
     /**
      * Validates the token against the key.
      * @param token A <code>String</code> containing a JWT.

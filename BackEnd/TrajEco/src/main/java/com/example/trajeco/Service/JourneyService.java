@@ -37,10 +37,7 @@ public class JourneyService {
     public List<JournyResponseDTO> getJourneysByUserLogin(String userLogin, String token) {
         
         String login = jwtTokenProvider.getLoginFromToken(token);
-        System.out.println("User login from token: " + login);
-        System.out.println("User login from path: " + userLogin);
         Boolean equal = login.equals(userLogin);
-        System.out.println("Are the logins equal? " + equal);
         if(!equal){
             throw new IllegalArgumentException("User login does not match the token.");
         }
