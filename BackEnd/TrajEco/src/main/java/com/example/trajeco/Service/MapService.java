@@ -181,17 +181,17 @@ public class MapService {
                                     stepInfoList
                                 ); // Return the DTO
                             } else {
-                                System.out.println("No steps found in the first leg.");
+                                System.err.println("No steps found in the first leg.");
                             }
                         } else {
-                            System.out.println("No legs found in the first route.");
+                            System.err.println("No legs found in the first route.");
                         }
                     } else {
-                        System.out.println("No legs found in the route.");
+                        System.err.println("No legs found in the route.");
                     }
                 }
             } else {
-                System.out.println("No routes found in the response.");
+                System.err.println("No routes found in the response.");
             }
 
 return null; // Return null if no valid data is found
