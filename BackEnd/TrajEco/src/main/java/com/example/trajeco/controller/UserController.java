@@ -70,7 +70,10 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User loginRequest) {
         String token = userService.loginWithCredentials(loginRequest.getLogin(), loginRequest.getPassword());
-        return ResponseEntity.ok().body(token);
+        //get the token into the response header 
+        ResponseEntity<String> response = ResponseEntity.ok().header("Authorization", token).body("Login successful");
+        // Set the token in the response header
+        return response;
     }
 
     // Login with Google

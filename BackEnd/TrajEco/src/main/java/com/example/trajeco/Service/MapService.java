@@ -145,6 +145,8 @@ public class MapService {
 
                 if (numberOfRoutes > 0) {
                     JsonNode firstRoute = routes.get(0);
+                    String overviewPolyline = firstRoute.path("overview_polyline").path("points").asText();
+                    System.out.println("Overview polyline: " + overviewPolyline);
                     if (firstRoute.has("legs")) {
                         JsonNode legs = firstRoute.get("legs");
                         if (!legs.isEmpty()) {
@@ -178,8 +180,11 @@ public class MapService {
                                     duration,
                                     transportMode,
                                     steps.size(),
-                                    stepInfoList
-                                ); // Return the DTO
+                                    stepInfoList,
+                                    overviewPolyline
+                                );
+
+                                return directionsResponse; // Return the DTO
                             } else {
                                 System.err.println("No steps found in the first leg.");
                             }

@@ -73,7 +73,6 @@ public class UserService {
     public String loginWithGoogle(String googleToken) {
         // Validate the Google token and extract user information
         System.out.println("Google token: " + googleToken);
-        googleToken = "ya29.a0AZYkNZjeFPMwp8klfEDkE7effjSeAsRTF0ZkzPemU8Gj2NHKD5fyB8LQm9UTwHtjGJWntHN_VvrnwgZ-sApxy6veNnlOhWuz0NdjMCjkAWAgbTtVb7yd96rgDVmriuS3tD0YIsUTr1X6CTHY4PJnqr0hYiAUy2AihZI9qFLnaCgYKAXUSARASFQHGX2MintcpupFLf17Zm16ANJ5VLA0175";
         String email = jwtTokenProvider.getClaimsFromToken(googleToken).getSubject();
         System.out.println("Google token email: " + email);
         // Check if the user exists in the database
