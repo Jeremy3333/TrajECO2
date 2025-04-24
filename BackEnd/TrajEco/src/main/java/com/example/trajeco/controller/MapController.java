@@ -1,13 +1,18 @@
 package com.example.trajeco.controller;
 
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.trajeco.Service.MapService;
 import com.example.trajeco.dto.addressDTO;
 import com.example.trajeco.dto.directionsRequestDto;
 import com.example.trajeco.dto.directionsResponseDto;
 import com.example.trajeco.dto.geoCoordsResponseDTO;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
