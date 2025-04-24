@@ -5,10 +5,9 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  images:{
+  images: {
     unoptimized: true,
   }
-  /* config options here */
 };
 
 export default nextConfig;

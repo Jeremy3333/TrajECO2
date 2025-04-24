@@ -9,6 +9,7 @@ public record directionsResponseDto(
     String distance,
     String duration,
     String transportMode,
+    double co2Emission,
     int numberOfSteps,
     List<StepInfo> steps,
     String encodedPolyline

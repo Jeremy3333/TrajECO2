@@ -22,21 +22,29 @@ const navigation: NavItem[] = [
 export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { syncFromCookie, isAuthenticated } = useUserStore();
+  const { syncFromCookie, isAuthenticated, isLoading } = useUserStore();
 
-  // Load authentication state from cookie and handle redirection
+  // Load authentication state from cookie
   useEffect(() => {
     // Sync auth state from cookie when component mounts
     syncFromCookie();
+  }, [syncFromCookie]);
 
-    // Check if the current route requires authentication
-    const isPublicRoute = !authenticatedRoutes.includes(pathname);
+  // Handle redirection after authentication state is loaded
+  useEffect(() => {
+    // Only perform redirection check after loading is complete
+    if (!isLoading) {
+      console.log("Auth state loaded - isAuthenticated:", isAuthenticated);
+      
+      // Check if the current route requires authentication
+      const isProtectedRoute = authenticatedRoutes.includes(pathname);
 
-    // If user is not authenticated and trying to access a protected route, redirect to login
-    if (!isAuthenticated && !isPublicRoute) {
-      router.push("/login");
+      // If user is not authenticated and trying to access a protected route, redirect to login
+      if (!isAuthenticated && isProtectedRoute) {
+        router.push("/login");
+      }
     }
-  }, [syncFromCookie, isAuthenticated, pathname, router]);
+  }, [isLoading, isAuthenticated, pathname, router]);
 
   const memoizedNavigation = useMemo(() => {
     return navigation.map((item) => {
@@ -57,6 +65,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       };
     });
   }, [pathname]);
+
+  if(isLoading) {
+    return <main className='w-full h-full pt-12 flex items-center justify-center'>
+      <div className='animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary dark:border-[#1A1A1A]'></div>
+    </main>
+  }
 
   return (
     <div className='flex flex-col min-h-screen bg-accent dark:bg-gray-900'>
@@ -82,7 +96,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </a>
           </div>
           <p className='text-xs sm:text-sm'>
-            © 2025 TrajEco. Tous droits réservés.
+            &copy; 2025 TrajEco. Tous droits réservés.
           </p>
         </div>
       </footer>

@@ -48,9 +48,6 @@ export default function CalculTrajet() {
         getCoordinates(data.pointArrive),
       ]);
 
-      console.log("Departure coordinates:", departCoords);
-      console.log("Arrival coordinates:", arriveCoords);
-
       const routeDate = await calculateTrajetData(
         departCoords as [number, number],
         arriveCoords as [number, number],
