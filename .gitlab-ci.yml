@@ -89,6 +89,11 @@ backend_test:
     - ./ci/setup-mvn-proxy.sh
     # Install dependencies and wait for DB
     - apk add --no-cache mariadb-client tcpdump
+    - echo "Network configuration:"
+    - ip a
+    - ping -c 4 mariadb
+    - echo "Service logs:"
+    - docker logs $(docker ps -aqf "name=.*mariadb") 2>&1 | tail -n 50
     - |
       echo "Starting database connection check..."
       for i in {1..30}; do
