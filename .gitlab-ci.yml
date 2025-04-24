@@ -64,14 +64,16 @@ frontend_deploy:
 
 backend_test:
   stage: test
-  image: maven:3-eclipse-temurin-21-alpine  # Ensure Alpine-based image
+  image: maven:3-eclipse-temurin-21-alpine
   services:
     - name: mariadb:10.5
       alias: mariadb
-      command: ["--bind-address=0.0.0.0"]
+      command: ["--bind-address=0.0.0.0", "--socket=/var/run/mysqld/mysqld.sock"]
+      variables:
+        MARIADB_ROOT_PASSWORD: "0000"
+        MARIADB_DATABASE: "trajeco"
+        MARIADB_ROOT_HOST: "%"
   variables:
-    MARIADB_ROOT_PASSWORD: "0000"
-    MARIADB_DATABASE: "trajeco"
     SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/trajeco
     SPRING_DATASOURCE_USERNAME: root
     SPRING_DATASOURCE_PASSWORD: "0000"
@@ -85,22 +87,28 @@ backend_test:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
-    # Install MariaDB client (Alpine package)
-    - apk add --no-cache mariadb-client
-    # Wait for database
+    # Install dependencies and wait for DB
+    - apk add --no-cache mariadb-client tcpdump
     - |
-      echo "Waiting for MariaDB..."
+      echo "Starting database connection check..."
+      for i in {1..30}; do
+        nc -zv mariadb 3306 && break || sleep 2
+        echo "Waiting for MariaDB port... (attempt $i/30)"
+        if [ $i -eq 30 ]; then echo "Port 3306 never opened"; exit 1; fi
+      done
+      echo "Port 3306 available, checking database readiness..."
       i=1
       while [ $i -le 30 ]; do
-        if mariadb --host=mariadb --user=root --password="$MARIADB_ROOT_PASSWORD" -e "SELECT 1" trajeco 2>/dev/null; then
-          echo "MariaDB ready after $i attempts"
-          break
+        if mariadb --host=mariadb --user=root --password="0000" --execute="SHOW DATABASES;" 2>/dev/null | grep -q trajeco; then
+          echo "Database ready after $i attempts"
+          exit 0
         fi
-        echo "Attempt $i/30 - retrying in 2 seconds..."
+        echo "DB not ready... retrying in 2s (attempt $i/30)"
         sleep 2
         i=$((i+1))
-        [ $i -eq 31 ] && echo "MariaDB connection failed" && exit 1
       done
+      echo "Database never became ready"
+      exit 1
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
 
