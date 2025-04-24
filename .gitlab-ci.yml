@@ -65,6 +65,18 @@ frontend_deploy:
 backend_test:
   stage: test
   image: maven:3-eclipse-temurin-21-alpine
+  services:
+    - name: mariadb:10.5
+      alias: mariadb
+      command: ["--bind-address=0.0.0.0"]
+  variables:
+    MYSQL_DATABASE: trajeco
+    MYSQL_ROOT_PASSWORD: "0000"
+    SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/trajeco
+    SPRING_DATASOURCE_USERNAME: root
+    SPRING_DATASOURCE_PASSWORD: "0000"
+    SPRING_JPA_HIBERNATE_DDL-AUTO: update
+    SPRING_JPA_SHOW-SQL: true
   only:
     changes:
       - BackEnd/TrajEco/**/*
@@ -73,6 +85,9 @@ backend_test:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
+    # Wait for MariaDB to be ready
+    - apk add --no-cache mysql-client
+    - while ! mysqladmin ping -h mariadb --user="root" --password="$MYSQL_ROOT_PASSWORD" --silent; do sleep 1; echo "Waiting for MariaDB..."; done
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
 
