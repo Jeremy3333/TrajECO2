@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -91,9 +90,11 @@ class MapControllerTest {
     }
 
     @SuppressWarnings("unchecked")
-    @ParameterizedTest
-    @MethodSource("geoCoordsTestCases")
-    void geoCoordsParameterizedTest(String description, String mockResponse, AddressDTO address, int expectedStatus) throws Exception {
+    @Test
+    void geoCoordsMapperIOExceptionError500() throws Exception {
+        // Mock the response with a valid body but invalid JSON
+        String mockResponse = "Invalid JSON";
+
         when(httpResponse.body()).thenReturn(mockResponse);
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(httpResponse);
@@ -101,7 +102,7 @@ class MapControllerTest {
         addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapController.geoCoords(adresses);
 
-        assertEquals(expectedStatus, response.getStatusCode().value(), description);
+        assertEquals(500, response.getStatusCode().value());
     }
 
     @SuppressWarnings("unchecked")

@@ -156,7 +156,6 @@ export default function Carte() {
     if (trajetData && trajetData?.routeGeometry.geometry?.coordinates) {
       const routeCoordinates: Array<[number, number]> = [];
       const routeGeometry = trajetData.routeGeometry?.geometry?.coordinates;
-      console.log("Route Geometry", routeGeometry);
 
       routeGeometry.forEach((point) => {
         routeCoordinates.push([point[1], point[0]]);

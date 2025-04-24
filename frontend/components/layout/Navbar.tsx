@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { X, Menu } from "lucide-react";
 import { NavItem } from "@/types/navigation";
+import { useUserStore } from "@/store/userStore";
+import { Button } from "../ui/button";
 
 function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(" ");
@@ -11,6 +13,14 @@ function classNames(...classes: string[]) {
 
 export default function Navbar({ navigation }: { navigation: NavItem[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, username, logout } = useUserStore();
+
+
+  const handleLogout = useCallback(() => {
+    logout();
+  }, [logout]);
+
+  
 
   return (
     <nav className='bg-highlight dark:bg-[#1A1A1A] transition-colors duration-300'>
@@ -64,18 +74,34 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
           {/* Authentication Buttons */}
           <div className='hidden sm:block'>
             <div className='flex items-center space-x-4'>
-              <Link
-                href='/login'
-                className='text-primary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
-              >
-                Se connecter
-              </Link>
-              <Link
-                href='/signup'
-                className='bg-secondary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200'
-              >
-                Cr&eacute;er un compte
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <span className='text-primary dark:text-[#B8D8B8] px-3 py-2 text-sm font-medium'>
+                    Bonjour, {username}
+                  </span>
+                    <Button
+                    onClick={handleLogout}
+                    className='bg-red-500 text-white hover:bg-red-600 dark:bg-red-700 dark:hover:bg-red-800 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                    >
+                    Déconnexion
+                    </Button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href='/login'
+                    className='text-primary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                  >
+                    Se connecter
+                  </Link>
+                  <Link
+                    href='/signup'
+                    className='bg-secondary text-white dark:text-[#1A1A1A] px-3 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200'
+                  >
+                    Cr&eacute;er un compte
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
@@ -97,6 +123,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
         </div>
 
         {/* Mobile menu */}
+
         {mobileMenuOpen && (
           <div className='sm:hidden'>
             <div className='space-y-1 px-2 pt-2 pb-3'>
@@ -118,23 +145,39 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
             </div>
             <div className='border-t border-[#6C8E6B]/20 dark:border-[#6C8E6B]/30 pb-3 pt-4'>
               <div className='space-y-1 px-2'>
-                <Link
-                  href='/login'
-                  className='block rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'
-                >
-                  Se connecter
-                </Link>
-                <Link
-                  href='/signup'
-                  className='block rounded-md px-3 py-2 text-base font-medium bg-secondary text-white dark:text-white hover:bg-secondary/90 transition-colors duration-200'
-                >
-                  Cr&eacute;er un compte
-                </Link>
+                {isAuthenticated ? (
+                  <>
+                    <span className='block px-3 py-2 text-base font-medium text-secondary dark:text-[#B8D8B8]'>
+                      Bonjour, {username}
+                    </span>
+                    <button
+                      onClick={handleLogout}
+                      className='block w-full text-left rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'
+                    >
+                      Déconnexion
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href='/login'
+                      className='block rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'
+                    >
+                      Se connecter
+                    </Link>
+                    <Link
+                      href='/signup'
+                      className='block rounded-md px-3 py-2 text-base font-medium bg-secondary text-white dark:text-white hover:bg-secondary/90 transition-colors duration-200'
+                    >
+                      Cr&eacute;er un compte
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
         )}
       </div>
     </nav>
-  );  
+  );
 }

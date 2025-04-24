@@ -1,15 +1,14 @@
 package com.example.trajeco.Service;
 
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.example.trajeco.entity.User;
 import com.example.trajeco.repository.UserRepository;
 import com.example.trajeco.util.JwtTokenProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import org.springframework.stereotype.Service;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {

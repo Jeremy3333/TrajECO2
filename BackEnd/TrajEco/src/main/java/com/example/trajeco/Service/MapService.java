@@ -3,12 +3,17 @@ package com.example.trajeco.Service;
 import com.example.trajeco.dto.addressDTO;
 import com.example.trajeco.dto.directionsRequestDto;
 import com.example.trajeco.dto.geoCoordsResponseDTO;
+import com.example.trajeco.exception.BadRequestException;
+import com.example.trajeco.exception.NotFoundException;
+import com.example.trajeco.util.EmissionProvider;
+import com.example.trajeco.util.JwtTokenProvider;
 import com.example.trajeco.dto.directionsResponseDto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +38,12 @@ public class MapService {
         Dotenv dotenv = Dotenv.load();
         this.googleMapsApiKey = dotenv.get("GOOGLE_MAPS_API_KEY");
     }
+
+    @Autowired
+    JwtTokenProvider jwtTokenProvider;
+
+    @Autowired
+    EmissionProvider emissionProvider;
 
     
     public MapService() {
@@ -96,6 +107,10 @@ public class MapService {
         String transitMode = requestDTO.transitMode(); // Optional, can be null
 
         // Validate input parameters
+        if (placeOne == null || placeOne.trim().isEmpty() || placeTwo == null || placeTwo.trim().isEmpty()) {
+            throw new BadRequestException("Both origin and destination must be provided.");
+        }
+
         placeOne = placeOne.replace(" ", "_");
         placeTwo = placeTwo.replace(" ", "_");
 
@@ -104,14 +119,14 @@ public class MapService {
             !transportMode.equalsIgnoreCase("bicycling") &&
             !transportMode.equalsIgnoreCase("walking") &&
             !transportMode.equalsIgnoreCase("driving")) {
-            throw new IllegalArgumentException("Invalid transport mode. Allowed values are: Transit, Bicycling, Walking, Driving.");
+            throw new BadRequestException("Invalid transport mode. Allowed values are: Transit, Bicycling, Walking, Driving.");
         }
 
         // Check if transitMode is provided and valid
         if (transportMode.equalsIgnoreCase("transit") && transitMode != null) {
             List<String> validTransitModes = List.of("bus", "subway", "train", "tram", "rail");
             if (!validTransitModes.contains(transitMode.toLowerCase())) {
-                throw new IllegalArgumentException("Invalid transit mode. Allowed values are: Bus, Subway, Train, Tram, Rail.");
+                throw new BadRequestException("Invalid transit mode. Allowed values are: Bus, Subway, Train, Tram, Rail.");
             }
         }
 
@@ -133,9 +148,6 @@ public class MapService {
         try {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            
-            
-
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.body());
 
@@ -146,7 +158,6 @@ public class MapService {
                 if (numberOfRoutes > 0) {
                     JsonNode firstRoute = routes.get(0);
                     String overviewPolyline = firstRoute.path("overview_polyline").path("points").asText();
-                    System.out.println("Overview polyline: " + overviewPolyline);
                     if (firstRoute.has("legs")) {
                         JsonNode legs = firstRoute.get("legs");
                         if (legs.size() > 0) {
@@ -157,14 +168,12 @@ public class MapService {
                                 distance = firstLeg.get("distance").get("text").asText();
                                 duration = firstLeg.get("duration").get("text").asText();
                             } else {
-                                System.out.println("Distance or duration information is missing in the first leg.");
+                                throw new BadRequestException("Distance or duration information is missing in the first leg.");
                             }
 
                             List<directionsResponseDto.StepInfo> stepInfoList = new ArrayList<>();
                             if (firstLeg.has("steps")) {
                                 JsonNode steps = firstLeg.get("steps");
-                                int numberOfSteps = steps.size();
-                                System.out.println("Number of steps: " + numberOfSteps);
                                 for (JsonNode step : steps) {
                                     String stepDistance = step.get("distance").get("text").asText();
                                     String stepDuration = step.get("duration").get("text").asText();
@@ -174,35 +183,36 @@ public class MapService {
                                     stepInfoList.add(new directionsResponseDto.StepInfo(stepMode, stepDistance, stepDuration, stepInstructions));
                                 }
 
-                                directionsResponseDto directionsResponse = new directionsResponseDto(
+                                double Emission = emissionProvider.calculateEmission(requestDTO.VehicleType(), duration, distance, transportMode);
+                                
+
+                                return new directionsResponseDto(
                                     numberOfRoutes,
                                     distance,
                                     duration,
                                     transportMode,
+                                    Emission,
                                     steps.size(),
                                     stepInfoList,
                                     overviewPolyline
                                 );
-
-                                return directionsResponse; // Return the DTO
                             } else {
-                                System.out.println("No steps found in the first leg.");
+                                throw new NotFoundException("No steps found in the first leg.");
                             }
                         } else {
-                            System.out.println("No legs found in the first route.");
+                            throw new NotFoundException("No legs found in the first route.");
                         }
                     } else {
-                        System.out.println("No legs found in the route.");
+                        throw new NotFoundException("No legs found in the route.");
                     }
+                } else {
+                    throw new NotFoundException("No routes found in the response.");
                 }
             } else {
-                System.out.println("No routes found in the response.");
+                throw new NotFoundException("No routes found in the response.");
             }
-
-return null; // Return null if no valid data is found
         } catch (IOException | InterruptedException e) {
-            e.printStackTrace();
-            return null;
+            throw new RuntimeException("Error occurred while fetching directions: " + e.getMessage());
         }
     }
 }

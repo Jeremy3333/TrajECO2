@@ -21,7 +21,6 @@ const MyInput = ({
   required,
   ...props
 }: MyInputProps) => {
-  console.log("MyInput", required);
   return (
     <div className='flex flex-col gap-2'>
       <label className='text-sm font-medium text-gray-700 dark:text-accent/95 flex items-center gap-1.5'>
