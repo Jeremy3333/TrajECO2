@@ -37,7 +37,7 @@ public class JourneyService {
     public List<JournyResponseDTO> getJourneysByUserLogin(String userLogin, String token) {
         
         String login = jwtTokenProvider.getLoginFromToken(token);
-        Boolean equal = login.equals(userLogin);
+        boolean equal = login.equals(userLogin);
         if(!equal){
             throw new IllegalArgumentException("User login does not match the token.");
         }
@@ -73,16 +73,16 @@ public class JourneyService {
         
     }
 
-    // Delete a journey
     public void deleteJourney(Long id, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
-        Journey journey = journeyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Journey not found."));
-        if(!login.equals(journey.getUser().getLogin())) {
+        Journey journey = journeyRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Journey not found."));
+
+        if (!login.equals(journey.getUser().getLogin())) {
             throw new IllegalArgumentException("User login does not match the token.");
         }
-        if (!journeyRepository.existsById(id)) {
-            throw new IllegalArgumentException("Journey not found.");
-        }
+
+        // Removed the redundant existsById check
         journeyRepository.deleteById(id);
     }
 }
