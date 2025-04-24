@@ -7,6 +7,15 @@ import jakarta.persistence.Column;
 @Entity
 public class VehicleEmission {
 
+    //make a constructor with all arguments
+    public VehicleEmission(String vehicleName, double co2Emission, String userLogin) {
+        this.vehicleName = vehicleName;
+        this.co2Emission = co2Emission;
+        this.userLogin = userLogin;
+    }
+    public VehicleEmission() {
+    }
+
     @Id
     private String vehicleName;
 
@@ -14,6 +23,8 @@ public class VehicleEmission {
     private double co2Emission;
 
     @Column(nullable = false)
+
+
     private String userLogin;
 
     // Getters and Setters

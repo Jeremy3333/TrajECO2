@@ -39,7 +39,8 @@ public class MapController {
      */
     @PostMapping(value = "directions")
     public ResponseEntity<directionsResponseDto> getDirections(@RequestBody directionsRequestDto request) {
-        directionsRequestDto directionsRequestDto = new directionsRequestDto(request.point1(), request.point2(), request.mode(), request.transitMode());
+        directionsRequestDto directionsRequestDto = new directionsRequestDto(request.point1(), request.point2(), 
+                request.mode(), request.transitMode(),request.VehicleType());
         directionsResponseDto directions = mapService.getDirection(directionsRequestDto);
         if (directions != null) {
             return ResponseEntity.ok(directions);
