@@ -273,4 +273,23 @@ class UserServiceTest {
         // Verify that the token was generated for the saved user
         verify(jwtTokenProvider).generateToken(savedUser);
     }
+
+    @Test
+    void logout() {
+        // Arrange
+        String token = "validToken";
+        String login = "validUser";
+        User user = new User();
+        user.setLogin(login);
+        user.setPassword(UserService.EncryptePassword("validPassword"));
+        // Mock Claims to return the login as the subject
+        Claims mockClaims = mock(Claims.class);
+        when(mockClaims.getSubject()).thenReturn(login);
+        when(jwtTokenProvider.getClaimsFromToken(token)).thenReturn(mockClaims);
+
+        when(userRepository.findById(login)).thenReturn(java.util.Optional.of(user));
+        when(jwtTokenProvider.generateToken(user)).thenReturn("token");
+        // Act
+        userService.logout();
+    }
 }

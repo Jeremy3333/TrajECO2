@@ -88,6 +88,16 @@ public class UserService {
         return jwtTokenProvider.generateToken(user);
     }
 
+    // Logout (optional, depending on token invalidation strategy)
+    public void logout() {
+        // Invalidate the token (if using a blacklist or similar strategy)
+        // This is just a placeholder, as JWTs are stateless and don't require server-side logout
+        // In a real application, you might want to implement token blacklisting or revocation
+        // to prevent further use of the token after logout.
+        // For now, we can just print a message
+        System.out.println("User logged out.");
+    }
+
     static public String EncryptePassword(String password) {
         try {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
