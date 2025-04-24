@@ -259,6 +259,244 @@ class MapServiceTest {
 
     @SuppressWarnings("unchecked")
     @Test
+    void geoDirectionWhenApiReturnsLegsButFirstIsEmptyResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsDistanceButNoTextResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": {}" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsDistanceButNoDurationsResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsDurationsButNoTextResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}," +
+                "\"duration\": {}" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsLegsButFirstHasNoStepsResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}," +
+                "\"duration\":" +
+                "{" +
+                "\"text\": \"1 min\"" +
+                "}" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsEmptyStepsResponseDontThrow() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}," +
+                "\"duration\":" +
+                "{" +
+                "\"text\": \"1 min\"" +
+                "}," +
+                "\"steps\": []" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertDoesNotThrow(() -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsGoodResponseDontThrow() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}," +
+                "\"duration\":" +
+                "{" +
+                "\"text\": \"1 min\"" +
+                "}," +
+                "\"steps\":" +
+                "[" +
+                "{" +
+                "\"distance\": " +
+                "{" +
+                "\"text\": \"1km\"" +
+                "}," +
+                "\"duration\":" +
+                "{" +
+                "\"text\": \"1 min\"" +
+                "}," +
+                "\"html_instructions\": \"test\"," +
+                "\"travel_mode\": \"test\"" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertDoesNotThrow(() -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
     void getDirectionWithTransitModeAndNullTransiteModeParameter() throws Exception {
         // Mock empty response
         String mockResponse = "";
