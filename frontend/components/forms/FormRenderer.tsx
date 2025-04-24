@@ -43,8 +43,6 @@ function FormRenderer<T extends z.ZodType>({
 
   const onSubmit = methods.handleSubmit(handleFormSubmit);
 
-
-  console.log("FormRenderer errors", methods.formState.errors);
   return (
     <FormProvider {...methods}>
       <form className={cn("space-y-6", className)} onSubmit={onSubmit}>

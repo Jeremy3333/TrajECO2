@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { use, useCallback, useState } from "react";
 import { X, Menu } from "lucide-react";
 import { NavItem } from "@/types/navigation";
 import { useUserStore } from "@/store/userStore";
@@ -14,6 +14,9 @@ function classNames(...classes: string[]) {
 export default function Navbar({ navigation }: { navigation: NavItem[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated, username, logout } = useUserStore();
+
+  console.log("isAuthenticated", isAuthenticated);
+  console.log("username", username);
 
   const handleLogout = useCallback(() => {
     logout();

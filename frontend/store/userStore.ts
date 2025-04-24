@@ -25,6 +25,7 @@ export const useUserStore = create<UserState>((set) => ({
   },
   syncFromCookie: () => {
     const token = Cookies.get("token");
+    console.log("syncFromCookie token", token);
     let username = null;
     if (token) {
       try {

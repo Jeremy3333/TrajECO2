@@ -38,13 +38,6 @@ export default function SignUp() {
   const { login } = useUserStore();
   const { push } = useRouter();
 
-  useEffect(() => {
-    apiClient.get("/").then((response) => {
-      // log response
-      console.log("Response from API:", response.data);
-    });
-  }, []);
-
   const handleFormSubmit = useCallback(
     async (data: FormData) => {
       try {
@@ -55,18 +48,13 @@ export default function SignUp() {
           })
           .then((response) => {
             if (response.status === 200) {
-              // Handle successful signup
-              const userData = response.data;
-
-              // Log the user in after successful signup
-              login(userData.token);
 
               toast({
                 title: "Inscription réussie",
                 description: "Vous êtes maintenant connecté.",
               });
 
-              push("/");
+              push("/login");
             }
           })
           .catch((error) => {
@@ -125,7 +113,7 @@ export default function SignUp() {
         handleFormSubmit={handleFormSubmit}
         initialValues={{}}
         readOnly={false}
-        className="w-full max-w-md"
+        className='w-full max-w-md'
       />
       <div className='mt-4 text-center'>
         <p>
