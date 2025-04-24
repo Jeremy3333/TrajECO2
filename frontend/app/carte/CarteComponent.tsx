@@ -2,17 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  //   MapContainer,
-  //   TileLayer,
-  //   Marker,
-  // Polyline,
   useMap,
-  // Popup,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import Container from "../components/common/Container";
-import { Heading, SubHeading } from "../components/common/Heading";
+import Container from "@/components/common/Container";
+import { Heading, SubHeading } from "@/components/common/Heading";
 import Bicycle from "@/public/icons/bike.svg";
 import Heater from "@/public/icons/heater.svg";
 import Tram from "@/public/icons/tram.svg";
@@ -23,7 +18,7 @@ import RoadFill from "@/public/icons/road_fill.svg";
 import Diesel from "@/public/icons/diesel.svg";
 import CompareArrow from "@/public/icons/compare_arrow.svg";
 import Image from "next/image";
-import { Button } from "../components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useRouteStore } from "@/store/routeStore";
 
 function getRouteColor(mode: string) {
@@ -36,7 +31,7 @@ function getRouteColor(mode: string) {
     "cycling-electric": "#ff00ff",
   };
 
-  //@ts-ignore
+  // @ts-ignore
   return colors[mode] || "#3388ff";
 }
 
