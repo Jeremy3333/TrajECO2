@@ -90,6 +90,23 @@ backend_test:
     # Install MariaDB client
     - apk add --no-cache mariadb-client
     # Wait for database with improved checks
+    - |
+      echo "Starting database verification..."
+      i=1
+      while [ $i -le 30 ]; do
+        if mariadb --host=mariadb --user=root --password="0000" --execute="SHOW DATABASES;" 2>/dev/null; then
+          echo "Database connection successful after $i attempts"
+          break
+        else
+          echo "Attempt $i/30 - Connection failed, retrying in 2 seconds..."
+          sleep 2
+          i=$((i+1))
+        fi
+        if [ $i -gt 30 ]; then
+          echo "Failed to connect to MariaDB after 30 attempts"
+          exit 1
+        fi
+      done
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
 
