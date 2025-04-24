@@ -68,7 +68,7 @@ backend_test:
   services:
     - name: mariadb:10.5
       alias: mariadb
-      command: ["--bind-address=0.0.0.0", "--socket=/var/run/mysqld/mysqld.sock"]
+      command: ["--bind-address=0.0.0.0"]
       variables:
         MARIADB_ROOT_PASSWORD: "0000"
         MARIADB_DATABASE: "trajeco"
@@ -87,33 +87,26 @@ backend_test:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
-    # Install dependencies and wait for DB
-    - apk add --no-cache mariadb-client tcpdump
-    - echo "Network configuration:"
-    - ip a
-    - ping -c 4 mariadb
-    - echo "Service logs:"
-    - docker logs $(docker ps -aqf "name=.*mariadb") 2>&1 | tail -n 50
+    # Install MariaDB client
+    - apk add --no-cache mariadb-client
+    # Wait for database with improved checks
     - |
-      echo "Starting database connection check..."
-      for i in {1..30}; do
-        nc -zv mariadb 3306 && break || sleep 2
-        echo "Waiting for MariaDB port... (attempt $i/30)"
-        if [ $i -eq 30 ]; then echo "Port 3306 never opened"; exit 1; fi
-      done
-      echo "Port 3306 available, checking database readiness..."
+      echo "Starting database verification..."
       i=1
       while [ $i -le 30 ]; do
-        if mariadb --host=mariadb --user=root --password="0000" --execute="SHOW DATABASES;" 2>/dev/null | grep -q trajeco; then
-          echo "Database ready after $i attempts"
-          exit 0
+        if mariadb --host=mariadb --user=root --password="0000" --execute="SHOW DATABASES;" 2>/dev/null; then
+          echo "Database connection successful after $i attempts"
+          break
+        else
+          echo "Attempt $i/30 - Connection failed, retrying in 2 seconds..."
+          sleep 2
+          i=$((i+1))
         fi
-        echo "DB not ready... retrying in 2s (attempt $i/30)"
-        sleep 2
-        i=$((i+1))
+        if [ $i -gt 30 ]; then
+          echo "Failed to connect to MariaDB after 30 attempts"
+          exit 1
+        fi
       done
-      echo "Database never became ready"
-      exit 1
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
 
