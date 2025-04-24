@@ -75,8 +75,8 @@ backend_test:
     SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/trajeco
     SPRING_DATASOURCE_USERNAME: root
     SPRING_DATASOURCE_PASSWORD: "0000"
-    SPRING_JPA_HIBERNATE_DDL-AUTO: update
-    SPRING_JPA_SHOW-SQL: true
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update  # Changed from DDL-AUTO
+    SPRING_JPA_SHOW_SQL: "true"  # Changed from SHOW-SQL
   only:
     changes:
       - BackEnd/TrajEco/**/*
@@ -85,7 +85,7 @@ backend_test:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
-    # Wait for MariaDB to be ready
+    # Wait for MariaDB
     - apk add --no-cache mysql-client
     - while ! mysqladmin ping -h mariadb --user="root" --password="$MYSQL_ROOT_PASSWORD" --silent; do sleep 1; echo "Waiting for MariaDB..."; done
   script:
