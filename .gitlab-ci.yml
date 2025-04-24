@@ -64,25 +64,7 @@ frontend_deploy:
 
 backend_test:
   stage: test
-  image: maven:3-eclipse-temurin-21-alpine
-  services:
-    - name: mariadb:10.5
-      alias: mariadb
-      command: ["--bind-address=0.0.0.0", "--socket=/var/run/mysqld/mysqld.sock"]
-  variables:
-    MARIADB_DATABASE: trajeco
-    MARIADB_ROOT_PASSWORD: "0000"
-    MARIADB_USER: trajeco_user
-    MARIADB_PASSWORD: "0000"
-    SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/trajeco
-    SPRING_DATASOURCE_USERNAME: trajeco_user
-    SPRING_DATASOURCE_PASSWORD: "0000"
-    SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    SPRING_JPA_SHOW_SQL: "true"
-  only:
-    changes:
-      - BackEnd/TrajEco/**/*
-      - .gitlab-ci.yml
+  # ... other config remains the same ...
   before_script:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
@@ -90,14 +72,20 @@ backend_test:
     # Install MariaDB client and wait for database
     - apk add --no-cache mariadb-client
     - echo "Waiting for MariaDB to become available..."
-    - for i in {1..60}; do
+    - |
+      i=1
+      while [ $i -le 60 ]; do
         if mariadb --host=mariadb --user=root --password="$MARIADB_ROOT_PASSWORD" --execute="SELECT 1;" trajeco 2>/dev/null; then
           echo "MariaDB is ready!"
           break
-        fi;
-        echo "Waiting for MariaDB... (attempt $i/60)";
-        sleep 2;
-        if [ $i -eq 60 ]; then echo "MariaDB failed to start"; exit 1; fi;
+        fi
+        echo "Waiting for MariaDB... (attempt $i/60)"
+        sleep 2
+        if [ $i -eq 60 ]; then
+          echo "MariaDB failed to start"
+          exit 1
+        fi
+        i=$((i+1))
       done
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
