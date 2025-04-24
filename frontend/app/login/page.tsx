@@ -1,11 +1,11 @@
 "use client";
 import { z } from "zod";
-import FormRenderer from "../components/forms/FormRenderer";
+import FormRenderer from "@/components/forms/FormRenderer";
 import { moyensTransportOptions } from "@/lib/utils";
-import { Heading, SubHeading } from "../components/common/Heading";
-import Container from "../components/common/Container";
+import { Heading, SubHeading } from "@/components/common/Heading";
+import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
-import { calculateTrajetData, transportModeMapping } from "../api/trajet";
+// import { calculateTrajetData, transportModeMapping } from "@/api/trajet";
 import { useRouter } from "next/navigation";
 
 const validationSchema = z.object({
@@ -116,12 +116,14 @@ export default function CalculTrajet() {
             label: "Adresse e-mail",
             type: "email",
             placeholder: "Ex. : amy.sion-zero@gmail.com",
+            required: true,
           },
           {
             name: "password",
             label: "Mot de passe",
             type: "password",
             placeholder: "Entrez le mot de passe associé",
+            required: true,
           },
         ]}
         handleFormSubmit={handleFormSubmit}
@@ -131,6 +133,14 @@ export default function CalculTrajet() {
         hasGridLayout={false}
         updating={false}
       />
+      <a href="/reset-password" className="text-blue-700 font-medium">
+        Mot de passe oublié ?
+      </a>
+      <p>Pas encore de compte ? ᠎
+        <a href="/signup" className="text-blue-700 font-medium">
+          Inscription
+        </a>
+      </p>
     </Container>
   );
 }
