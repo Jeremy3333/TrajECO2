@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -89,12 +88,7 @@ public class UserService {
         return jwtTokenProvider.generateToken(user);
     }
 
-    // Logout (optional, depending on token invalidation strategy)
-    public void logout() {
-        // Implement token invalidation logic if required (e.g., maintain a blacklist)
-    }
-
-    private String EncryptePassword(String password) {
+    static public String EncryptePassword(String password) {
         try {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             byte[] hash = md.digest(password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
