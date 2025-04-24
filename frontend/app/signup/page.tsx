@@ -1,6 +1,6 @@
 "use client";
 import { z } from "zod";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
@@ -38,49 +38,59 @@ export default function SignUp() {
   const { login } = useUserStore();
   const { push } = useRouter();
 
-  const handleFormSubmit = useCallback(async (data: FormData) => {
-    try {
-      apiClient
-        .post("/users", {
-          login: data.login,
-          password: data.password,
-        })
-        .then((response) => {
-          if (response.status === 200) {
-            // Handle successful signup
-            const userData = response.data;
+  useEffect(() => {
+    apiClient.get("/").then((response) => {
+      // log response
+      console.log("Response from API:", response.data);
+    });
+  }, []);
 
-            // Log the user in after successful signup
-            login(userData.token);
+  const handleFormSubmit = useCallback(
+    async (data: FormData) => {
+      try {
+        apiClient
+          .post("/users", {
+            login: data.login,
+            password: data.password,
+          })
+          .then((response) => {
+            if (response.status === 200) {
+              // Handle successful signup
+              const userData = response.data;
 
+              // Log the user in after successful signup
+              login(userData.token);
+
+              toast({
+                title: "Inscription réussie",
+                description: "Vous êtes maintenant connecté.",
+              });
+
+              push("/");
+            }
+          })
+          .catch((error) => {
+            console.error("Error during signup:", error);
             toast({
-              title: "Inscription réussie",
-              description: "Vous êtes maintenant connecté.",
+              title: "Erreur d'inscription",
+              description:
+                error.response?.data?.message ||
+                "Une erreur est survenue lors de l'inscription",
+              variant: "destructive",
             });
-
-            push("/");
-          }
-        })
-        .catch((error) => {
-          console.error("Error during signup:", error);
-          toast({
-            title: "Erreur d'inscription",
-            description:
-              error.response?.data?.message ||
-              "Une erreur est survenue lors de l'inscription",
-            variant: "destructive",
           });
+      } catch (error: any) {
+        console.error("Error during signup:", error);
+        toast({
+          title: "Erreur d'inscription",
+          description:
+            error.message || "Une erreur est survenue lors de l'inscription",
+          variant: "destructive",
         });
-    } catch (error: any) {
-      console.error("Error during signup:", error);
-      toast({
-        title: "Erreur d'inscription",
-        description:
-          error.message || "Une erreur est survenue lors de l'inscription",
-        variant: "destructive",
-      });
-    }
-  }, [login, push]);
+      }
+    },
+    [login, push]
+  );
 
   return (
     <Container className='w-full h-full mt-8 md:mt-12 items-center justify-center gap-12 py-5 md:py-8'>
@@ -115,7 +125,7 @@ export default function SignUp() {
         handleFormSubmit={handleFormSubmit}
         initialValues={{}}
         readOnly={false}
-        className='w-full max-w-md'
+        className="w-full max-w-md"
       />
       <div className='mt-4 text-center'>
         <p>

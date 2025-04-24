@@ -1,26 +1,20 @@
 package com.example.trajeco.filter;
 
-import com.example.trajeco.util.JwtTokenProvider;
-import io.jsonwebtoken.Claims;
-import jakarta.servlet.http.HttpFilter;
+import java.io.IOException;
 
-
-
-
-
-
-
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebFilter;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
+import com.example.trajeco.util.JwtTokenProvider;
+
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 
 @Component
@@ -39,12 +33,25 @@ public class AuthenticationFilter extends HttpFilter {
         
         String method = request.getMethod();
 
-        // Exclude routes under /map/* and POST /users
-        if (url.equals("/users/login") || url.equals("/users/login/google")
+        /*
+         * 
+         * 
+         * if (url.equals("/users/login") || url.equals("/users/login/google")
         || url.startsWith("/map/") || (url.equals("/users") && method.equals("POST"))
-        || (url.equals("/emissions") && method.equals("GET"))
+        || (url.equals("/emissions") && method.equals("GET")) || url.equals("/")
             ) {
                     System.out.println("Skipping authentication for URL: " + url);
+            chain.doFilter(request, response);
+            return;
+        }
+
+         */
+
+        // Exclude routes /users, /users/login, and routes under /map/*
+        if (url.equals("/users") || url.equals("/users/login") || url.startsWith("/map/")
+        || url.equals("/emissions") || url.equals("/")
+            ) {
+                System.out.println("Skipping authentication for URL: " + url);
             chain.doFilter(request, response);
             return;
         }
