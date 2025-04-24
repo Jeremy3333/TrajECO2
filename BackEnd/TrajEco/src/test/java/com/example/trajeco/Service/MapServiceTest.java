@@ -186,7 +186,7 @@ class MapServiceTest {
 
     @SuppressWarnings("unchecked")
     @Test
-    void geoDirectionWhenApiReturnsEmptyResponseThrowIllegalArgument() throws Exception {
+    void geoDirectionWhenApiReturnsNoRoutesInResponseThrowIllegalArgument() throws Exception {
         // Mock empty response
         String mockResponse = "";
 
@@ -198,11 +198,83 @@ class MapServiceTest {
         assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
     }
 
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsRoutesInResponseButEmptyArrayThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{\"routes\":[]}";
 
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
 
     @SuppressWarnings("unchecked")
     @Test
-    void getDirectionWithNotTransitModeAndNullTransiteModeParameter() throws Exception {
+    void geoDirectionWhenApiReturnsNoLegsResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsLegsEmptyResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "{" +
+                "\"routes\":" +
+                "[" +
+                "{" +
+                "\"legs\":" +
+                "[]" +
+                "}" +
+                "]" +
+                "}";
+
+        System.out.println(mockResponse);
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void getDirectionWithTransitModeAndNullTransiteModeParameter() throws Exception {
+        // Mock empty response
+        String mockResponse = "";
+        // TODO : finish test
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", null);
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void getDirectionWithBicyclingModeAndNullTransiteModeParameter() throws Exception {
         // Mock empty response
         String mockResponse = "";
         // TODO : finish test

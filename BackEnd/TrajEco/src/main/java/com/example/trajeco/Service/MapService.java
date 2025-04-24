@@ -161,14 +161,17 @@ public class MapService {
         }
 
         JsonNode legs = firstRoute.get("legs");
+        System.out.println("Legs: " + legs);
 
         if (legs.isEmpty()) { // Check if there are any legs
             System.err.println("No steps found in the first leg.");
             throw new IllegalArgumentException("No steps found in the first leg.");
         }
+
         JsonNode firstLeg = legs.get(0);
         String distance = null;
         String duration = null;
+
         if (firstLeg.has("distance") && firstLeg.has("duration")) {
             distance = firstLeg.get("distance").get("text").asText();
             duration = firstLeg.get("duration").get("text").asText();
