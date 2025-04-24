@@ -1,8 +1,11 @@
 package com.example.trajeco.Service;
 
+import com.example.trajeco.dto.JournyRequestDTO;
 import com.example.trajeco.dto.JournyResponseDTO;
 import com.example.trajeco.entity.Journey;
+import com.example.trajeco.entity.User;
 import com.example.trajeco.repository.JourneyRepository;
+import com.example.trajeco.repository.UserRepository;
 import com.example.trajeco.util.JwtTokenProvider;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +20,22 @@ public class JourneyService {
     private JourneyRepository journeyRepository;
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
+    @Autowired
+    private UserRepository userRepository;
 
     // Create a new journey
-    public Journey createJourney(Journey journey, String token) {
+    public JournyResponseDTO createJourney(JournyRequestDTO journey, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
-        if(!login.equals(journey.getUser().getLogin())) {
-            throw new IllegalArgumentException("User login does not match the token.");
-        }
-        return journeyRepository.save(journey);
+        User user = userRepository.findById(login).orElseThrow(() -> new IllegalArgumentException("User not found."));
+        Journey newJourney = new Journey();
+        newJourney.setDeparturePoint(journey.getDeparturePoint());
+        newJourney.setArrivalPoint(journey.getArrivalPoint());
+        newJourney.setModeOfTransport(journey.getModeOfTransport());
+        newJourney.setTime(journey.getTime());
+        newJourney.setCo2Emissions(journey.getCo2Emissions());
+        newJourney.setUser(user);
+        journeyRepository.save(newJourney);
+        return new JournyResponseDTO(newJourney);
     }
 
     // Get all journeys
@@ -34,15 +45,9 @@ public class JourneyService {
     }
 
     // Get journeys by user login
-    public List<JournyResponseDTO> getJourneysByUserLogin(String userLogin, String token) {
-        
+    public List<JournyResponseDTO> getJourneysByUserLogin(String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
-        Boolean equal = login.equals(userLogin);
-        if(!equal){
-            throw new IllegalArgumentException("User login does not match the token.");
-        }
-        System.out.println("User login matches the token.");
-        List<Journey> j = journeyRepository.findByUserLogin(userLogin);
+        List<Journey> j = journeyRepository.findByUserLogin(login);
         return j.stream().map(JournyResponseDTO::new).toList();
     }
 

@@ -65,7 +65,9 @@ public class UserService {
         if (user.isEmpty() || !user.get().getPassword().equals(EncryptePassword(password))) {
             throw new IllegalArgumentException("Invalid login or password.");
         }
-        return jwtTokenProvider.generateToken(user.get());
+        user.get().setLoggedIn(true); // Set user as logged in
+        userRepository.save(user.get()); // Save the updated user status
+        return "Bearer " + jwtTokenProvider.generateToken(user.get());
     }
 
     // Login with Google
@@ -89,8 +91,16 @@ public class UserService {
     }
 
     // Logout (optional, depending on token invalidation strategy)
-    public void logout() {
+    public void logout(String token) {
         // Implement token invalidation logic if required (e.g., maintain a blacklist)
+        // get the user from the token and set isLoggedIn to false
+        //remove the bearer from the token
+        
+        token = token.substring(7);
+        String userLogin = jwtTokenProvider.getLoginFromToken(token);
+        User user = userRepository.findById(userLogin).orElseThrow(() -> new IllegalArgumentException("User not found."));
+        user.setLoggedIn(false);
+        userRepository.save(user);
     }
 
     private String EncryptePassword(String password) {

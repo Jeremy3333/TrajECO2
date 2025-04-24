@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Interactive Polyline Map</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI"></script>
+    <style>
+      #map {
+        height: 100vh;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script>
+      function initMap() {
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 12,
+          center: { lat: 45.75, lng: 4.85 }, // roughly central France, adjust if needed
+          mapTypeId: "roadmap",
+        });
+
+        const decodedPath = google.maps.geometry.encoding.decodePath(
+          "uneiHcgjMdIj@|IgZpNwc@re@a`@jsAulBhY}_@vOl\\tu@tzC~y@fsAhp@rOtq@]n}B_E~gBzpAxmAtkAp_Cns@|uA|^dm@od@~}BajCzb@mw@ze@ycBdoAg`Cx{@q{@vpC}sEx`DosBb}AyoBhaB_cB|~@idBvoAm_@pqEsnAfzBgL|`AoQpqAcB`|@ok@drCc|ApeBqr@|xAwt@fgAgCj_Ama@bw@kQhyAosBljCkbBf|AmiCd`Ao|EfgBe~ClvAkgDfeCabCd{Ay{Bn_C}|B~nCqlFtiGccPxqBsqD|o@unFxnAkuC~_AcpE`wBexCfrE{xJjh@g_AxoA{y@p~AksBnzB}vDphCswCneDqfF|mAyiAds@mfCrQycAd|@}hAlYwaAa@{kAwCupAzVqnAry@wbD`JckDlqAagFzYq_EpR_}A|o@yxArYmeFtc@aoAvMyfB}EkoB~OmrBvjBg{Czh@_]pu@u@~x@yShj@ei@db@wgBlr@}rBbo@i{@`a@gxAtSavBvm@iaBxdA{F`fAlEbbA{bAlm@y`AniAwgC`pAc~Ep~@inE~jBmrCvx@iv@t_@kpAj_@euAv{@kn@viDkMfwAmBl}@{YhhBq_CbhBemAdcA}rB`iCg|Bzv@w[`_AqiBlWu`CwFwuFvEgyDhbAc`Elq@maFlhAyfHdc@smDls@skBjqAozEnvAo}B`aDssErfCi_DpgAusCnpDs`LpnEihFh}FisA`k@ag@lg@ksAff@myDve@{jAn~@in@rfB}iBv`AkpDbiAgaF|_E_rEziCgRlqA`M|rAy{@vqAky@YgwAfa@gvAp^w^vt@mdAhkAwQdcAq~@xKomBWkbDtLqu@zj@eTbbAkrCrYox@xg@_q@bnDrrAvhEl`CjdFrlBfiBrGtpAgQjrCrUnjCil@foB}d@v~Dpe@~|Clf@`gAuMrlAuo@bcEmp@jnH_w@liDcnA|{C{DlkAujAzlAolBvaAe{@trArItjAvGh`A_w@jvAcwAvtArH`hD~kBzzDlwBzqCf_AbcB~Lj|Apl@jwCvy@teCziBztBrv@r_A|[l_A`p@hk@vjA|}@|e@|wBxYxiCdM|gAyf@x~AcS~wFpnB~nC|}@fiDyA`bFjp@vmCxlB~hCzZfiC``AvaA|XzqBdAnfBen@|hBeUrx@tIpk@hf@hnB`oArbA{^|w@ml@`d@rN|zAyFz`Cyk@lzBid@laCm[piByyAtyCay@riC_dBhn@pY`X}VfnAw_Cf~@s~Aeu@iq@kUok@"
+        );
+
+        new google.maps.Polyline({
+          path: decodedPath,
+          geodesic: true,
+          strokeColor: "#FF0000",
+          strokeOpacity: 1.0,
+          strokeWeight: 3,
+          map: map,
+        });
+      }
+
+      // Load geometry library
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI&libraries=geometry&callback=initMap`;
+      script.defer = true;
+      document.head.appendChild(script);
+    </script>
+  </body>
+</html>

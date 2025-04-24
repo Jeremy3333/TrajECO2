@@ -1,6 +1,7 @@
 package com.example.trajeco.controller;
 
 import com.example.trajeco.Service.JourneyService;
+import com.example.trajeco.dto.JournyRequestDTO;
 import com.example.trajeco.dto.JournyResponseDTO;
 import com.example.trajeco.entity.Journey;
 import com.example.trajeco.util.JwtTokenProvider;
@@ -24,8 +25,9 @@ public class JourneyController {
 
     // Create a new journey
     @PostMapping
-    public ResponseEntity<Journey> createJourney(@RequestBody Journey journey,HttpServletRequest request) {
-        String token = request.getHeader("Authorization");
+    public ResponseEntity<JournyResponseDTO> createJourney(@RequestBody JournyRequestDTO journey,HttpServletRequest request,
+        @RequestHeader("Authorization") String token) {
+        
         if (token == null || !token.startsWith("Bearer ")) {
             return ResponseEntity.status(401).build(); // Unauthorized
         }
@@ -49,12 +51,11 @@ public class JourneyController {
     }
 
     // Get journeys by user login
-    @GetMapping("/user/{userLogin}")
-    public ResponseEntity<List<JournyResponseDTO>> getJourneysByUserLogin(@PathVariable String userLogin
-    , HttpServletRequest request) {
+    @GetMapping("/me")
+    public ResponseEntity<List<JournyResponseDTO>> getJourneysByUserLogin( HttpServletRequest request) {
         String token = request.getHeader("Authorization");
         token = token.substring(7); // Remove "Bearer " prefix
-        return ResponseEntity.ok(journeyService.getJourneysByUserLogin(userLogin,token));
+        return ResponseEntity.ok(journeyService.getJourneysByUserLogin(token));
     }
 
     // Get a specific journey by ID

@@ -7,7 +7,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
-
 import java.util.List;
 
 @Entity
@@ -25,6 +24,8 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AddedData> addedData;
+
+    private boolean isLoggedIn; // New field to track login status
 
     // Getters and setters
     public String getLogin() {
@@ -65,6 +66,19 @@ public class User {
 
     public void setAddedData(List<AddedData> addedData) {
         this.addedData = addedData;
+    }
+
+    public boolean isLoggedIn() {
+        return isLoggedIn;
+    }
+
+    public void setLoggedIn(boolean loggedIn) {
+        isLoggedIn = loggedIn;
+    }
+
+    // Logout logic
+    public void logout() {
+        this.isLoggedIn = false;
     }
 
     public enum UserType {

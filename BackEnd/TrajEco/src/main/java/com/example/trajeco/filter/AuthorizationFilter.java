@@ -33,6 +33,12 @@ public class AuthorizationFilter extends HttpFilter {
             {"PUT", "users", "*"},
             {"GET", "users", "*"},
             {"DELETE", "users", "*"},
+            {"POST", "trajet", "*"},
+            {"PUT", "trajet", "*"},
+            {"DELETE", "trajet", "*"},
+            {"POST", "emissions", "*"},
+            {"PUT", "emissions", "*"},
+            {"DELETE", "emissions", "*"}
     };
 
     @Override
@@ -44,18 +50,26 @@ public class AuthorizationFilter extends HttpFilter {
     public void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
         // If the user is not authenticated, skip this filter
         String token = request.getHeader("Authorization");
+        System.out.println("Authorization filter: " + request.getRequestURI());
         if (token == null || !token.startsWith("Bearer ")) {
             chain.doFilter(request, response);
             return;
         }
-
+    
         token = token.substring(7); // Remove "Bearer " prefix
+    
         String[] urlParts = request.getRequestURI().replaceFirst(request.getContextPath(), "").split("/");
-
+    
         try {
             if (jwtTokenProvider.validateToken(token)) {
+                // Check if the user is logged in
+                if (!jwtTokenProvider.isUserLoggedIn(token)) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "User is not logged in.");
+                    return;
+                }
+    
                 String userId = jwtTokenProvider.getClaimsFromToken(token).getSubject();
-
+    
                 // Apply the filter logic
                 if (Stream.of(RESOURCES_WITH_AUTHORIZATION).anyMatch(pattern -> matchRequest(request, urlParts, pattern))) {
                     if (urlParts.length > 1 && urlParts[1].equals(userId)) {
@@ -70,7 +84,7 @@ public class AuthorizationFilter extends HttpFilter {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid token.");
             return;
         }
-
+    
         // Continue the filter chain for other requests
         chain.doFilter(request, response);
     }

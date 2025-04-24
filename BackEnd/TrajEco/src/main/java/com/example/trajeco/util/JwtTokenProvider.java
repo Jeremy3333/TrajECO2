@@ -3,10 +3,13 @@ package com.example.trajeco.util;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.example.trajeco.entity.User;
+import com.example.trajeco.repository.UserRepository;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -17,6 +20,9 @@ public class JwtTokenProvider {
 
     private static final String ISSUER_NAME = "trajEco";
     private static final SecretKey KEY = Keys.secretKeyFor(io.jsonwebtoken.SignatureAlgorithm.HS512);
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Value("${jwt.expirationMs}")
     private int jwtExpirationMs;
@@ -89,6 +95,18 @@ public class JwtTokenProvider {
                 .setSigningKey(KEY)
                 .parseClaimsJws(token)
                 .getBody();
+    }
+
+
+    public Boolean isUserLoggedIn(String token) {
+        Claims claims = getClaimsFromToken(token);
+        String login = claims.getSubject();
+        User user = userRepository.findById(login)
+        .orElseThrow(() -> new IllegalArgumentException("User not found."));;
+        if (user != null) {
+            return user.isLoggedIn(); // Check if the user is logged in
+        }
+        return false; // User not found
     }
 
 
