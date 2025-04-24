@@ -103,9 +103,9 @@ export default function CalculTrajet() {
   return (
     <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
       <Container>
-        <Heading>Calculer l&rsquo;émission CO2 de son trajet</Heading>
+        <Heading>Connexion</Heading>
         <SubHeading>
-          Évaluez l&apos;empreinte carbone de vos trajets quotidiens
+          Connectez-vous pour suivre votre empreinte carbone et optimiser vos trajets
         </SubHeading>
       </Container>
       <FormRenderer
@@ -115,7 +115,7 @@ export default function CalculTrajet() {
             name: "email",
             label: "Adresse e-mail",
             type: "email",
-            placeholder: "Ex. : amy.sion-zero@gmail.com",
+            placeholder: "Ex. : amy-shion.zero@gmail.com",
             required: true,
           },
           {
