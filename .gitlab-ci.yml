@@ -91,7 +91,7 @@ backend_test:
     - apk add --no-cache mariadb-client
     # Wait for database with improved checks
   script:
-    - mvn test --batch-mode -Dspring.profiles.active=test
+    - mvn test --batch-mode
 
 backend_deploy:
   stage: deploy
