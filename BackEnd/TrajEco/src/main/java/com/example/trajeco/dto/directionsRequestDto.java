@@ -13,7 +13,4 @@ public record directionsRequestDto(
     String mode,
     String transitMode // Optional, can be null
 ) {
-    public directionsRequestDto(String point1, String point2, String mode) {
-        this(point1, point2, mode, null); // Default transitMode to null
-    }
 }

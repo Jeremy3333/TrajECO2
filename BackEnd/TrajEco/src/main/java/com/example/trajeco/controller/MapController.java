@@ -9,6 +9,8 @@ import com.example.trajeco.dto.geoCoordsResponseDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/map")
 public class MapController {
@@ -39,11 +41,20 @@ public class MapController {
     @GetMapping(value = "directions")
     public ResponseEntity<directionsResponseDto> getDirections(@RequestBody directionsRequestDto request) {
         directionsRequestDto directionsRequestDto = new directionsRequestDto(request.point1(), request.point2(), request.mode(), request.transitMode());
-        directionsResponseDto directions = mapService.getDirection(directionsRequestDto);
-        if (directions != null) {
+        directionsResponseDto directions;
+        try {
+            directions = mapService.getDirection(directionsRequestDto);
+
             return ResponseEntity.ok(directions);
-        } else {
-            return ResponseEntity.status(500).body(null);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (IOException e) {
+            System.err.println("There has been an IOException: " + e.getMessage());
+            return ResponseEntity.status(500).build();
+        } catch (InterruptedException e) {
+            System.err.println("There has been an InterruptedException: " + e.getMessage());
+            Thread.currentThread().interrupt();
+            return ResponseEntity.status(500).build();
         }
     }
 }

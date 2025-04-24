@@ -1,6 +1,7 @@
 package com.example.trajeco.Service;
 
 import com.example.trajeco.dto.addressDTO;
+import com.example.trajeco.dto.directionsRequestDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,12 +32,21 @@ class MapServiceTest {
     @InjectMocks
     private MapService mapService = new MapService(httpClient);
 
+    private static Stream<Arguments> geoCoordsTestCases() {
+        addressDTO validAddress = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
+        addressDTO invalidAddress = new addressDTO("Invalid Address");
+
+        return Stream.of(Arguments.of("Should return 500 when response contains invalid JSON", "Invalid JSON", validAddress, 500), Arguments.of("Should return 404 when response is valid JSON but not in expected array format", "{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}", validAddress, 404), Arguments.of("Should return 404 when API returns empty response", "[]", invalidAddress, 404));
+    }
+
     @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         httpResponse = Mockito.mock(HttpResponse.class);
     }
 
+    // ------------------------------------------------------------------------
+    // Test cases for geoCoords method
     @Test
     void geoCoordsWithNoBodyError400() {
         var response = mapService.getGeoCoordinates(null);
@@ -61,8 +71,7 @@ class MapServiceTest {
     @Test
     void geoCoordsResponseIOExeptionError500() throws Exception {
         // Mock the response to throw an IOException
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenThrow(new IOException("Network error"));
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(new IOException("Network error"));
 
         addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapService.getGeoCoordinates(adresses);
@@ -74,8 +83,7 @@ class MapServiceTest {
     @Test
     void geoCoordsResponseInterruptedExceptionError500() throws Exception {
         // Mock the response to throw an InterruptedException
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenThrow(new InterruptedException("Network error"));
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(new InterruptedException("Network error"));
 
         addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapService.getGeoCoordinates(adresses);
@@ -90,15 +98,13 @@ class MapServiceTest {
         String mockResponse = "Invalid JSON";
 
         when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
 
         addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapService.getGeoCoordinates(adresses);
 
         assertEquals(500, response.getStatusCode().value());
     }
-
 
     @SuppressWarnings("unchecked")
     @Test
@@ -107,8 +113,7 @@ class MapServiceTest {
         String mockResponse = "[{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}]";
 
         when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
 
         addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
         var response = mapService.getGeoCoordinates(adresses);
@@ -126,8 +131,7 @@ class MapServiceTest {
         String mockResponse = "[]";
 
         when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
 
         addressDTO adresses = new addressDTO("Invalid Address");
         var response = mapService.getGeoCoordinates(adresses);
@@ -140,39 +144,74 @@ class MapServiceTest {
     @MethodSource("geoCoordsTestCases")
     void geoCoordsParameterizedTest(String description, String mockResponse, addressDTO address, int expectedStatus) throws Exception {
         when(httpResponse.body()).thenReturn(mockResponse);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
 
         var response = mapService.getGeoCoordinates(address);
 
         assertEquals(expectedStatus, response.getStatusCode().value(), description);
     }
 
-    private static Stream<Arguments> geoCoordsTestCases() {
-        addressDTO validAddress = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        addressDTO invalidAddress = new addressDTO("Invalid Address");
+    // ------------------------------------------------------------------------
+    // Test cases for getDirection method
 
-        return Stream.of(
-                Arguments.of(
-                        "Should return 500 when response contains invalid JSON",
-                        "Invalid JSON",
-                        validAddress,
-                        500
-                ),
-                Arguments.of(
-                        "Should return 404 when response is valid JSON but not in expected array format",
-                        "{\"lat\":\"37.422\",\"lon\":\"-122.084\",\"name\":\"Googleplex\",\"display_name\":\"Googleplex, Amphitheatre Parkway, Mountain View, CA\"}",
-                        validAddress,
-                        404
-                ),
-                Arguments.of(
-                        "Should return 404 when API returns empty response",
-                        "[]",
-                        invalidAddress,
-                        404
-                )
-        );
+    @Test
+    void getDirectionWithNullRequestThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(null));
+    }
+
+    @Test
+    void getDirectionWithNullPoint1ThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(new directionsRequestDto(null, "test", "test", "test")));
+    }
+
+    @Test
+    void getDirectionWithNullPoint2ThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(new directionsRequestDto("test", null, "test", "test")));
+    }
+
+    @Test
+    void getDirectionWithNullModeThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(new directionsRequestDto("test", "test", null, "test")));
+    }
+
+    @Test
+    void getDirectionWithInvalidModeThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(new directionsRequestDto("test", "test", "invalid", "test")));
+    }
+
+    @Test
+    void getDirectionWithTransitModeButInvalidTransiteModeParameterThrowIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(new directionsRequestDto("test", "test", "transit", "invalid")));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void geoDirectionWhenApiReturnsEmptyResponseThrowIllegalArgument() throws Exception {
+        // Mock empty response
+        String mockResponse = "";
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "transit", "bus");
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
     }
 
 
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void getDirectionWithNotTransitModeAndNullTransiteModeParameter() throws Exception {
+        // Mock empty response
+        String mockResponse = "";
+        // TODO : finish test
+
+        when(httpResponse.body()).thenReturn(mockResponse);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        directionsRequestDto test;
+        test = new directionsRequestDto("test", "test", "bicycling", null);
+        assertThrows(IllegalArgumentException.class, () -> mapService.getDirection(test));
+    }
 }
