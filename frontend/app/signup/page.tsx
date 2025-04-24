@@ -35,7 +35,6 @@ const validationSchema = z
 type FormData = z.infer<typeof validationSchema>;
 
 export default function SignUp() {
-  const { login } = useUserStore();
   const { push } = useRouter();
 
   const handleFormSubmit = useCallback(
@@ -45,10 +44,10 @@ export default function SignUp() {
           .post("/users", {
             login: data.login,
             password: data.password,
+            type: "NORMAL",
           })
           .then((response) => {
             if (response.status === 200) {
-
               toast({
                 title: "Inscription réussie",
                 description: "Vous êtes maintenant connecté.",
@@ -77,7 +76,7 @@ export default function SignUp() {
         });
       }
     },
-    [login, push]
+    [push]
   );
 
   return (

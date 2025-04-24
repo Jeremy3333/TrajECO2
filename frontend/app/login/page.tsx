@@ -7,123 +7,106 @@ import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
 // import { calculateTrajetData, transportModeMapping } from "@/api/trajet";
 import { useRouter } from "next/navigation";
+import { useUserStore } from "@/store/userStore";
+import { useCallback } from "react";
+import apiClient from "@/lib/axios";
+import { toast } from "@/components/ui/use-toast";
 
 const validationSchema = z.object({
-  pointDepart: z.string().min(1, "Le point de départ est requis"),
-  pointArrive: z.string().min(1, "Le point d'arrivée est requis"),
-  typeTrajet: z.enum(["terrestre", "maritime"], {
-    errorMap: () => ({ message: "Le type de trajet est requis" }),
-  }),
-  moyenTransport: z.enum(
-    [
-      "voiture",
-      "voiture_electrique",
-      "train",
-      "tram",
-      "bus",
-      "velo",
-      "pieton",
-      "bateau",
-      "avion",
-      "moto",
-      "trottinette",
-      "velo_electrique",
-      "metro",
-    ],
-    {
-      errorMap: () => ({ message: "Le moyen de transport est requis" }),
-    }
-  ),
+  login: z
+    .string()
+    .min(1, "Le nom d'utilisateur est requis")
+    .regex(
+      /^[a-zA-Z0-9_]+$/,
+      "Le nom d'utilisateur ne peut contenir que des lettres, des chiffres et des underscores"
+    )
+    .min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères")
+    .max(20, "Le nom d'utilisateur ne peut pas dépasser 20 caractères"),
+  password: z
+    .string()
+    .min(1, "Le mot de passe est requis")
+    .min(4, "Le mot de passe doit contenir au moins 4 caractères"),
 });
 
 type FormData = z.infer<typeof validationSchema>;
 
 export default function CalculTrajet() {
-  const { setTrajetData } = useRouteStore();
+  const { login } = useUserStore();
   const { push } = useRouter();
-  async function handleFormSubmit(data: FormData) {
-    try {
-      const [departCoords, arriveCoords] = await Promise.all([
-        getCoordinates(data.pointDepart),
-        getCoordinates(data.pointArrive),
-      ]);
 
-      console.log("Departure coordinates:", departCoords);
-      console.log("Arrival coordinates:", arriveCoords);
+  const handleFormSubmit = useCallback(
+    async (data: FormData) => {
+      try {
+        apiClient
+          .post("/users/login", {
+            login: data.login,
+            password: data.password,
+          })
+          .then((response) => {
+            if (response.status === 200) {
+              const token = response.headers["authorization"];
+              if (token) {
+                login(token, data.login);
+              } else {
+                throw new Error(
+                  "Token non trouvé dans les en-têtes de réponse"
+                );
+              }
 
-      const routeDate = await calculateTrajetData(
-        departCoords as [number, number],
-        arriveCoords as [number, number],
-        data.moyenTransport as any
-      );
+              toast({
+                title: "Connexion réussie",
+                description: "Vous êtes maintenant connecté.",
+              });
 
-      if (
-        !routeDate ||
-        !routeDate.features ||
-        routeDate.features.length === 0
-      ) {
-        console.error("No route data found");
-        return;
+              push("/");
+            }
+          })
+          .catch((error) => {
+            console.error("Error during signup:", error);
+            toast({
+              title: "Erreur d'inscription",
+              description:
+                error.response?.data?.message ||
+                "Une erreur est survenue lors de l'inscription",
+              variant: "destructive",
+            });
+          });
+      } catch (error: any) {
+        console.error("Error during signup:", error);
+        toast({
+          title: "Erreur d'inscription",
+          description:
+            error.message || "Une erreur est survenue lors de l'inscription",
+          variant: "destructive",
+        });
       }
-
-      setTrajetData({
-        startCoords: departCoords as [number, number],
-        endCoords: arriveCoords as [number, number],
-        distance: routeDate?.features[0]?.properties?.summary
-          ?.distance as number,
-        duration: routeDate?.features[0]?.properties?.summary
-          ?.duration as number,
-        emissions: 0,
-        routeGeometry: routeDate?.features[0],
-        transportMode: transportModeMapping[data.moyenTransport] as any,
-      });
-
-      push("/carte");
-
-      // Continue with the rest of your logic using these coordinates
-    } catch (error) {
-      console.error("Error geocoding addresses:", error);
-    }
-
-    async function getCoordinates(address: string) {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-          address
-        )}`
-      );
-      const data = await response.json();
-
-      if (data.length > 0) {
-        return [parseFloat(data[0].lon), parseFloat(data[0].lat)]; // Note: ORS uses [lon, lat] format
-      }
-      throw new Error("Address not found");
-    }
-  }
+    },
+    [login, push]
+  );
 
   return (
     <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
       <Container>
         <Heading>Connexion</Heading>
         <SubHeading>
-          Connectez-vous pour suivre votre empreinte carbone et optimiser vos trajets
+          Connectez-vous pour suivre votre empreinte carbone et optimiser vos
+          trajets
         </SubHeading>
       </Container>
       <FormRenderer
         validationSchema={validationSchema}
         fields={[
           {
-            name: "email",
-            label: "Adresse e-mail",
-            type: "email",
-            placeholder: "Ex. : amy-shion.zero@gmail.com",
-            required: true,
+            name: "login",
+            label: "Nom d'utilisateur",
+            type: "text",
+            placeholder: "Entrez votre nom d'utilisateur",
           },
           {
             name: "password",
             label: "Mot de passe",
             type: "password",
-            placeholder: "Entrez le mot de passe associé",
-            required: true,
+            placeholder: "Créez un mot de passe",
           },
         ]}
         handleFormSubmit={handleFormSubmit}
@@ -131,13 +114,13 @@ export default function CalculTrajet() {
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}
-        updating={false}
       />
-      <a href="/reset-password" className="text-blue-700 font-medium">
+      <a href='/reset-password' className='text-blue-700 font-medium'>
         Mot de passe oublié ?
       </a>
-      <p>Pas encore de compte ? ᠎
-        <a href="/signup" className="text-blue-700 font-medium">
+      <p>
+        Pas encore de compte ? ᠎
+        <a href='/signup' className='text-blue-700 font-medium'>
           Inscription
         </a>
       </p>
