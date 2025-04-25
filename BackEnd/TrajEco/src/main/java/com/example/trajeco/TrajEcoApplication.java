@@ -10,4 +10,5 @@ public class TrajEcoApplication {
         SpringApplication.run(TrajEcoApplication.class, args);
     }
 
+    // TODO: Implement Mailersend OTP service integration
 }

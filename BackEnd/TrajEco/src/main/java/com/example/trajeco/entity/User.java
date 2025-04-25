@@ -1,21 +1,23 @@
 package com.example.trajeco.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import java.util.List;
+
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-
-
-import java.util.List;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class User {
     @Id
     private String login; // User ID (not generated)
+    private String email;
 
     private String password;
+    
+    private boolean emailVerified = false; // Track whether email has been verified
 
     @Enumerated(EnumType.STRING)
     private UserType type; // User type: ADMIN or NORMAL
@@ -35,12 +37,27 @@ public class User {
         this.login = login;
     }
 
+    public String getEmail() {
+        return email;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public String getPassword() {
         return password;
     }
 
     public void setPassword(String password) {
         this.password = password;
+    }
+    
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+    
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     public UserType getType() {
