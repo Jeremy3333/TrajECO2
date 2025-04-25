@@ -44,7 +44,7 @@ export interface IFormProps<T> {
 }
 
 export type IFormField = {
-  type: "text" | "email" | "password" | "select" | "textarea" | "file" | "checkbox" | "radio" | "otp" | "number";
+  type: "text" | "email" | "password" | "select" | "textarea" | "file" | "checkbox" | "radio" | "otp" | "number" | "address";
   label: string;
   name: string;
   placeholder?: string;

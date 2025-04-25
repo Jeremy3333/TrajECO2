@@ -7,6 +7,7 @@ import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
 import { calculateTrajetData, transportModeMapping } from "@/lib/api/trajet";
 import { useRouter } from "next/navigation";
+import { useCallback } from "react";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
@@ -41,7 +42,7 @@ type FormData = z.infer<typeof validationSchema>;
 export default function CalculTrajet() {
   const { setTrajetData } = useRouteStore();
   const { push } = useRouter();
-  async function handleFormSubmit(data: FormData) {
+  const handleFormSubmit = useCallback(async (data: FormData) => {
     try {
       const [departCoords, arriveCoords] = await Promise.all([
         getCoordinates(data.pointDepart),
@@ -72,7 +73,8 @@ export default function CalculTrajet() {
           ?.duration as number,
         emissions: 0,
         routeGeometry: routeDate?.features[0],
-        transportMode: transportModeMapping[data.moyenTransport] as any,
+        // @ts-ignore
+        transportMode: transportModeMapping[data.moyenTransport],
       });
 
       push("/carte");
@@ -95,7 +97,7 @@ export default function CalculTrajet() {
       }
       throw new Error("Address not found");
     }
-  }
+  }, []);
 
   return (
     <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
@@ -111,13 +113,13 @@ export default function CalculTrajet() {
           {
             name: "pointDepart",
             label: "Point de départ",
-            type: "text",
+            type: "address",
             placeholder: "Entrez le point de départ",
           },
           {
             name: "pointArrive",
             label: "Point d'arrivée",
-            type: "text",
+            type: "address",
             placeholder: "Entrez le point d'arrivée",
           },
           {
@@ -141,7 +143,6 @@ export default function CalculTrajet() {
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}
-        updating={false}
       />
     </Container>
   );

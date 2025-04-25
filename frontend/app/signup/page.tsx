@@ -20,6 +20,10 @@ const validationSchema = z
       )
       .min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères")
       .max(20, "Le nom d'utilisateur ne peut pas dépasser 20 caractères"),
+    email: z
+      .string()
+      .min(1, "L'adresse email est requise")
+      .email("Veuillez entrer une adresse email valide"),
     password: z
       .string()
       .min(1, "Le mot de passe est requis")
@@ -39,38 +43,36 @@ export default function SignUp() {
   const handleFormSubmit = useCallback(
     async (data: FormData) => {
       try {
-        apiClient
-          .post("/users", {
-            login: data.login,
-            password: data.password,
-            type: "NORMAL",
-          })
-          .then((response) => {
-            if (response.status === 200) {
-              toast({
-                title: "Inscription réussie",
-                description: "Vous êtes maintenant connecté.",
-              });
+        const response = await apiClient.post("/users", {
+          login: data.login,
+          email: data.email,
+          password: data.password,
+          type: "NORMAL",
+        });
 
-              push("/login");
-            }
-          })
-          .catch((error) => {
-            console.error("Error during signup:", error);
-            toast({
-              title: "Erreur d'inscription",
-              description:
-                error.response?.data?.message ||
-                "Une erreur est survenue lors de l'inscription",
-              variant: "destructive",
-            });
+        if (response.data.success) {
+          toast({
+            title: "Inscription réussie",
+            description: "Un code de vérification a été envoyé à votre adresse email.",
           });
+
+          // Redirect to email verification page with email parameter
+          push(`/verify-email?email=${encodeURIComponent(data.email)}`);
+        } else {
+          toast({
+            title: "Erreur d'inscription",
+            description: response.data.message || "Une erreur est survenue lors de l'inscription",
+            variant: "destructive",
+          });
+        }
       } catch (error: any) {
         console.error("Error during signup:", error);
         toast({
           title: "Erreur d'inscription",
           description:
-            error.message || "Une erreur est survenue lors de l'inscription",
+            error.response?.data?.message ||
+            error.message ||
+            "Une erreur est survenue lors de l'inscription",
           variant: "destructive",
         });
       }
@@ -94,6 +96,12 @@ export default function SignUp() {
             label: "Nom d'utilisateur",
             type: "text",
             placeholder: "Entrez votre nom d'utilisateur",
+          },
+          {
+            name: "email",
+            label: "Adresse email",
+            type: "email",
+            placeholder: "Entrez votre adresse email",
           },
           {
             name: "password",

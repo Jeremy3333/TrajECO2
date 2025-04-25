@@ -79,12 +79,18 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   <span className='text-primary dark:text-[#B8D8B8] px-3 py-2 text-sm font-medium'>
                     Bonjour, {username}
                   </span>
-                    <Button
+                  <Link
+                    href='/profile'
+                    className='text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
+                  >
+                    Mon profil
+                  </Link>
+                  <Button
                     onClick={handleLogout}
                     className='bg-red-500 text-white hover:bg-red-600 dark:bg-red-700 dark:hover:bg-red-800 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200'
-                    >
+                  >
                     Déconnexion
-                    </Button>
+                  </Button>
                 </>
               ) : (
                 <>
@@ -150,6 +156,12 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                     <span className='block px-3 py-2 text-base font-medium text-secondary dark:text-[#B8D8B8]'>
                       Bonjour, {username}
                     </span>
+                    <Link
+                      href='/profile'
+                      className='block w-full text-left rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'
+                    >
+                      Mon profil
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className='block w-full text-left rounded-md px-3 py-2 text-base font-medium text-secondary hover:bg-secondary/10 dark:text-[#B8D8B8] dark:hover:bg-secondary/20 transition-colors duration-200'

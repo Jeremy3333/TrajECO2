@@ -31,6 +31,12 @@ public class AuthenticationFilter extends HttpFilter {
 
         String method = request.getMethod();
 
+        // Always allow OPTIONS requests for CORS preflight
+        if ("OPTIONS".equalsIgnoreCase(method)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         // Exclude routes /users, /users/login, and routes under /map/*
         if (url.equals("/users") || url.equals("/users/login")
                 || url.startsWith("/map/")
