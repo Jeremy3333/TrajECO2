@@ -5,7 +5,7 @@ import { moyensTransportOptions } from "@/lib/utils";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
-import { calculateTrajetData, transportModeMapping } from "@/lib/api/trajet";
+import { getRouteData, getGeoCoordinates } from "@/lib/api/map";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
@@ -46,57 +46,49 @@ export default function CalculTrajet() {
   const handleFormSubmit = useCallback(async (data: FormData) => {
     try {
       const [departCoords, arriveCoords] = await Promise.all([
-        getCoordinates(data.pointDepart),
-        getCoordinates(data.pointArrive),
+        getGeoCoordinates(data.pointDepart),
+        getGeoCoordinates(data.pointArrive),
       ]);
 
-      const routeDate = await calculateTrajetData(
+      const routeData = await getRouteData(
         departCoords as [number, number],
         arriveCoords as [number, number],
         data.moyenTransport as any
       );
 
       if (
-        !routeDate ||
-        !routeDate.features ||
-        routeDate.features.length === 0
+        !routeData ||
+        !routeData.features ||
+        routeData.features.length === 0
       ) {
         console.error("No route data found");
         return;
       }
 
-      setTrajetData({
+      // Extract raw data for display
+      const rawData = routeData.features[0].properties.rawData;
+      
+      const trajetDataToStore = {
         startCoords: departCoords as [number, number],
         endCoords: arriveCoords as [number, number],
-        distance: routeDate?.features[0]?.properties?.summary
-          ?.distance as number,
-        duration: routeDate?.features[0]?.properties?.summary
-          ?.duration as number,
-        emissions: 0,
-        routeGeometry: routeDate?.features[0],
-        // @ts-ignore
-        transportMode: transportModeMapping[data.moyenTransport],
-      });
+        distance: routeData.features[0].properties.summary.distance,
+        duration: routeData.features[0].properties.summary.duration,
+        emissions: rawData.co2Emission,
+        routeGeometry: routeData.features[0],
+        transportMode: data.moyenTransport,
+        // Add text versions for display
+        distanceText: rawData.distanceText,
+        durationText: rawData.durationText
+      };
+      
+      setTrajetData(trajetDataToStore);
 
-      push("/carte");
-
-      // Continue with the rest of your logic using these coordinates
+      // Navigate to the map page after a small delay to ensure state is updated
+      setTimeout(() => {
+        push("/carte");
+      }, 100);
     } catch (error) {
-      console.error("Error geocoding addresses:", error);
-    }
-
-    async function getCoordinates(address: string) {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-          address
-        )}`
-      );
-      const data = await response.json();
-
-      if (data.length > 0) {
-        return [parseFloat(data[0].lon), parseFloat(data[0].lat)]; // Note: ORS uses [lon, lat] format
-      }
-      throw new Error("Address not found");
+      console.error("Error calculating route:", error);
     }
   }, [push, setTrajetData]);
 

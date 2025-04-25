@@ -2,7 +2,6 @@ package com.example.trajeco.controller;
 
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,7 +31,7 @@ public class MapController {
      * @param adresses addressDTO containing the address
      * @return ResponseEntity with the coordinates or an error response
      */
-    @GetMapping(value = "geoCoords")
+    @PostMapping(value = "geoCoords")
     public ResponseEntity<geoCoordsResponseDTO> geoCoords(@RequestBody addressDTO adresses) {
         return mapService.getGeoCoordinates(adresses);
     }
