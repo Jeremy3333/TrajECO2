@@ -146,7 +146,7 @@ export default function Login() {
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-800">
             <p className="font-medium mb-2">Email non vérifié</p>
             <p className="text-sm mb-4">
-              Votre adresse email n'a pas été vérifiée. Un nouveau code de vérification a été envoyé à votre adresse email.
+              Votre adresse email n&apos;a pas été vérifiée. Un nouveau code de vérification a été envoyé à votre adresse email.
             </p>
             <Button 
               onClick={handleVerifyEmail}

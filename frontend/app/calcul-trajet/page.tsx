@@ -42,6 +42,7 @@ type FormData = z.infer<typeof validationSchema>;
 export default function CalculTrajet() {
   const { setTrajetData } = useRouteStore();
   const { push } = useRouter();
+
   const handleFormSubmit = useCallback(async (data: FormData) => {
     try {
       const [departCoords, arriveCoords] = await Promise.all([
@@ -97,7 +98,7 @@ export default function CalculTrajet() {
       }
       throw new Error("Address not found");
     }
-  }, []);
+  }, [push, setTrajetData]);
 
   return (
     <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>

@@ -253,7 +253,7 @@ export default function ResetPassword() {
           
           <div className="flex flex-col items-center gap-2">
             <p className="text-sm text-gray-600">
-              Vous n'avez pas reçu de code ?
+              Vous n&apos;avez pas reçu de code ?
             </p>
             <Button
               type="button"
