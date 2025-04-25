@@ -13,6 +13,11 @@ import { toast } from "@/components/ui/use-toast";
 import { Loader2, Edit, Lock, User, Mail, Shield } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
+// Utility function for combining class names
+function classNames(...classes: string[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
 // Schéma de validation pour la mise à jour de l'email
 const emailUpdateSchema = z.object({
   email: z.string().email("Veuillez entrer une adresse email valide"),
@@ -77,13 +82,57 @@ export default function ProfilePage() {
   };
 
   // Gérer la réinitialisation du mot de passe
-  const handlePasswordReset = () => {
-    if (profile?.email) {
-      router.push(`/reset-password?email=${encodeURIComponent(profile.email)}`);
-    } else {
+  const handlePasswordReset = async () => {
+    if (!profile?.email) {
       toast({
         title: "Erreur",
         description: "Impossible de trouver votre email",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Vérifier d'abord si l'email existe et s'il n'y a pas de limitation de taux
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'}/password-reset/reset-request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: profile.email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // Vérifier si c'est un problème de limitation de taux ou d'email incorrect
+        if (data.message && data.message.includes("rate")) {
+          toast({
+            title: "Limitation de taux",
+            description: "Vous avez fait trop de demandes. Veuillez réessayer plus tard.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Erreur",
+            description: data.message || "Erreur lors de la réinitialisation du mot de passe",
+            variant: "destructive",
+          });
+        }
+        return;
+      }
+
+      // Si tout va bien, rediriger vers la page de réinitialisation
+      router.push(`/reset-password?email=${encodeURIComponent(profile.email)}`);
+      
+      toast({
+        title: "Demande envoyée",
+        description: "Un code de réinitialisation a été envoyé à votre adresse email.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de contacter le serveur. Veuillez réessayer plus tard.",
         variant: "destructive",
       });
     }
@@ -119,14 +168,14 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">Nom d&apos;utilisateur</p>
                     <p className="flex items-center gap-2 font-medium">
-                      <User className="h-4 w-4 text-primary" />
+                      <User className="h-4 w-4 text-primary dark:invert" />
                       {profile?.login}
                     </p>
                   </div>
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">Email</p>
                     <p className="flex items-center gap-2 font-medium">
-                      <Mail className="h-4 w-4 text-primary" />
+                      <Mail className="h-4 w-4 text-primary dark:invert" />
                       {profile?.email}
                       {profile?.emailVerified ? (
                         <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
@@ -142,14 +191,14 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">Rôle</p>
                     <p className="flex items-center gap-2 font-medium">
-                      <Shield className="h-4 w-4 text-primary" />
-                      {profile?.type === "NORMAL" ? "Utilisateur" : profile?.type}
+                      <Shield className="h-4 w-4 text-primary dark:invert" />
+                      {profile?.type || "Utilisateur"}
                     </p>
                   </div>
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">Mot de passe</p>
                     <p className="flex items-center gap-2 font-medium">
-                      <Lock className="h-4 w-4 text-primary" />
+                      <Lock className="h-4 w-4 text-primary dark:invert" />
                       ••••••••
                     </p>
                   </div>
@@ -179,7 +228,12 @@ export default function ProfilePage() {
             <Button
               variant={editMode ? "outline" : "default"}
               onClick={() => setEditMode(!editMode)}
-              className="w-full sm:w-auto"
+              className={classNames(
+                "w-full sm:w-auto cursor-pointer",
+                editMode 
+                  ? "border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800" 
+                  : "bg-primary text-white hover:bg-primary/90 dark:bg-primary  dark:hover:bg-primary/90"
+              )}
             >
               <Edit className="mr-2 h-4 w-4" />
               {editMode ? "Annuler" : "Modifier mon email"}
@@ -187,19 +241,13 @@ export default function ProfilePage() {
             <Button
               variant="outline"
               onClick={handlePasswordReset}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             >
               <Lock className="mr-2 h-4 w-4" />
               Réinitialiser mon mot de passe
             </Button>
           </CardFooter>
         </Card>
-
-        <div className="mt-8 text-center text-sm text-muted-foreground">
-          <p>
-            Pour toute question concernant votre compte, veuillez contacter notre équipe de support.
-          </p>
-        </div>
       </div>
     </Container>
   );

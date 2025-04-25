@@ -1,6 +1,6 @@
 "use client";
 import { z } from "zod";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
@@ -47,12 +47,15 @@ export default function ResetPassword() {
   const [emailError, setEmailError] = useState<string | null>(null);
 
   // Handle countdown timer
-  useState(() => {
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
     if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
+      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
     }
-  });
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [countdown]);
 
   // Step 1: Handle email submission
   const handleEmailSubmit = useCallback(

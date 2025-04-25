@@ -122,7 +122,7 @@ export default function VerifyEmail() {
   return (
     <Container className="w-full items-center justify-center gap-8 py-5 md:py-8">
       <Container>
-        <Heading>Vérification de l'email</Heading>
+        <Heading>Vérification de l&apos;email</Heading>
         <SubHeading>
           Un code de vérification a été envoyé à <span className="font-medium">{email}</span>
         </SubHeading>
