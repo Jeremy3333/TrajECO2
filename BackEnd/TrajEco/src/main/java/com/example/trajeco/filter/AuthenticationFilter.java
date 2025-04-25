@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-
 @Component
 @Order(1)
 @WebFilter
@@ -27,31 +26,23 @@ public class AuthenticationFilter extends HttpFilter {
 
     @Override
     public void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
-        
+
         String url = request.getRequestURI().replaceFirst(request.getContextPath(), "");
 
-        
         String method = request.getMethod();
 
-        /*
-         * 
-         * 
-         * if (url.equals("/users/login") || url.equals("/users/login/google")
-        || url.startsWith("/map/") || (url.equals("/users") && method.equals("POST"))
-        || (url.equals("/emissions") && method.equals("GET")) || url.equals("/")
-            ) {
-                    System.out.println("Skipping authentication for URL: " + url);
+        // Always allow OPTIONS requests for CORS preflight
+        if ("OPTIONS".equalsIgnoreCase(method)) {
             chain.doFilter(request, response);
             return;
         }
 
-         */
-
         // Exclude routes /users, /users/login, and routes under /map/*
-        if (url.equals("/users") || url.equals("/users/login") || url.startsWith("/map/")
-        || url.equals("/emissions") || url.equals("/")
-            ) {
-                System.out.println("Skipping authentication for URL: " + url);
+        if (url.equals("/users") || url.equals("/users/login")
+                || url.startsWith("/map/")
+                || url.equals("/emissions") || url.equals("/")
+                || url.startsWith("/api/otp/") || url.startsWith("/api/password/")) {
+            System.out.println("Skipping authentication for URL: " + url);
             chain.doFilter(request, response);
             return;
         }

@@ -7,9 +7,11 @@ interface UserState {
   isAuthenticated: boolean;
   isLoading: boolean;
   username: string | null;
+  emailVerified: boolean;
   login: (token: string, username: string) => void;
   logout: () => void;
   syncFromCookie: () => void;
+  setEmailVerified: (verified: boolean) => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -17,13 +19,14 @@ export const useUserStore = create<UserState>((set) => ({
   isAuthenticated: false,
   isLoading: true,
   username: null,
+  emailVerified: false,
   login: (token: string, username: string) => {
     Cookies.set("token", token, { expires: 7 });
     set({ token, isAuthenticated: true, username, isLoading: false });
   },
   logout: () => {
     Cookies.remove("token");
-    set({ token: null, isAuthenticated: false, username: null, isLoading: false });
+    set({ token: null, isAuthenticated: false, username: null, isLoading: false, emailVerified: false });
   },
   syncFromCookie: () => {
     set({ isLoading: true });
@@ -44,5 +47,8 @@ export const useUserStore = create<UserState>((set) => ({
     } else {
       set({ token: null, isAuthenticated: false, isLoading: false });
     }
+  },
+  setEmailVerified: (verified: boolean) => {
+    set({ emailVerified: verified });
   },
 }));

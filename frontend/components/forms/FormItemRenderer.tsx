@@ -8,6 +8,7 @@ import { OTPInput } from "./OTPInput";
 import { IFormField } from "@/types/form";
 import MyRadio from "./MyRadio";
 import RSelect from "./Select";
+import AddressInput from "./AddressInput";
 
 const mapper = {
   text: MyInput,
@@ -19,7 +20,8 @@ const mapper = {
   select: RSelect,
   file: FileInput,
   checkbox: TextField,
-  radio: MyRadio
+  radio: MyRadio,
+  address: AddressInput
 } as const;
 
 function FormItemRenderer({
@@ -73,6 +75,21 @@ function FormItemRenderer({
         orientation={item.orientation || "vertical"}
         className={className}
         defaultValue={defaultValue}
+      />
+    );
+  }
+
+  if (item.type === "address") {
+    return (
+      <AddressInput
+        field={field}
+        defaultValue={defaultValue}
+        readOnly={readOnly}
+        label={item.label}
+        error={error}
+        required={item.required}
+        className={className}
+        placeholder={item.placeholder || `Entrez ${item.label}`}
       />
     );
   }

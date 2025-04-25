@@ -10,7 +10,7 @@ import com.example.trajeco.entity.User;
 import com.example.trajeco.repository.UserRepository;
 import com.example.trajeco.util.JwtTokenProvider;
 
-@Service
+@Service    
 public class UserService {
 
     @Autowired
@@ -18,8 +18,9 @@ public class UserService {
 
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
-
     
+    @Autowired
+    private OtpService otpService;
 
     // Create a new user
     public User createUser(User user) {
@@ -28,6 +29,8 @@ public class UserService {
         }
         // Hash the password before saving
         user.setPassword(EncryptePassword(user.getPassword()));
+        // Send verification OTP to user's email
+        otpService.sendOtp(user.getEmail());
         return userRepository.save(user);
     }
 
@@ -45,9 +48,10 @@ public class UserService {
     // Update user
     public User updateUser(String id, User updatedUser) {
         User existingUser = getUserById(id);
-        // Hash the password before updating
-        existingUser.setPassword(EncryptePassword(updatedUser.getPassword()));
         existingUser.setType(updatedUser.getType());
+        if (updatedUser.getEmail() != null) {
+            existingUser.setEmail(updatedUser.getEmail());
+        }
         return userRepository.save(existingUser);
     }
 
@@ -61,11 +65,23 @@ public class UserService {
 
     // Login with credentials
     public String loginWithCredentials(String login, String password) {
-        Optional<User> user = userRepository.findById(login);
-        if (user.isEmpty() || !user.get().getPassword().equals(EncryptePassword(password))) {
+        Optional<User> userOpt = userRepository.findById(login);
+        
+        // Check if user exists and password is correct
+        if (userOpt.isEmpty() || !userOpt.get().getPassword().equals(EncryptePassword(password))) {
             throw new IllegalArgumentException("Invalid login or password.");
         }
-        return jwtTokenProvider.generateToken(user.get());
+        
+        User user = userOpt.get();
+        
+        // Check if email is verified
+        if (!user.isEmailVerified()) {
+            // Resend OTP to make it easier for the user to verify
+            otpService.sendOtp(user.getEmail());
+            throw new IllegalArgumentException("Email not verified. A new verification code has been sent to your email.");
+        }
+        
+        return jwtTokenProvider.generateToken(user);
     }
 
     // Login with Google
@@ -91,6 +107,49 @@ public class UserService {
     // Logout (optional, depending on token invalidation strategy)
     public void logout() {
         // Implement token invalidation logic if required (e.g., maintain a blacklist)
+    }
+    
+    /**
+     * Initiates the password reset process by sending an OTP to the user's email
+     * @param email The email address of the user requesting password reset
+     * @return true if OTP was sent successfully, false otherwise
+     */
+    public boolean initiatePasswordReset(String email) {
+        // Check if a user with this email exists
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return false;
+        }
+        
+        // Send OTP to the user's email
+        return otpService.sendOtp(email);
+    }
+    
+    /**
+     * Resets a user's password after verifying the OTP
+     * @param email The user's email
+     * @param otp The OTP to verify
+     * @param newPassword The new password to set
+     * @return true if password was reset successfully, false otherwise
+     */
+    public boolean resetPassword(String email, String otp, String newPassword) {
+        // Verify the OTP
+        if (!otpService.verifyOtp(email, otp)) {
+            return false;
+        }
+        
+        // Find the user by email
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return false;
+        }
+        
+        // Update the password
+        User user = userOpt.get();
+        user.setPassword(EncryptePassword(newPassword));
+        userRepository.save(user);
+        
+        return true;
     }
 
     private String EncryptePassword(String password) {
