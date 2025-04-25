@@ -130,6 +130,7 @@ export default function ProfilePage() {
         description: "Un code de réinitialisation a été envoyé à votre adresse email.",
       });
     } catch (error: any) {
+      console.error("Erreur lors de la réinitialisation du mot de passe:", error);
       toast({
         title: "Erreur",
         description: "Impossible de contacter le serveur. Veuillez réessayer plus tard.",
