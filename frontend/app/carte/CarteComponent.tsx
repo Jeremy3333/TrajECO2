@@ -143,7 +143,7 @@ export default function Carte() {
   const [mapBounds, setMapBounds] = useState<{
     bounds: L.LatLngBoundsExpression;
   } | null>(null);
-  const [shouldFocusOnStart, setShouldFocusOnStart] = useState(false);
+  const [shouldFocusOnStart] = useState(false);
   const { trajetData } = useRouteStore();
   const mapRef = useRef<L.Map | null>(null);
 

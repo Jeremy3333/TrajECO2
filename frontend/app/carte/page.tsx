@@ -26,7 +26,7 @@ const CarteClient = dynamic(
 
 function TripCO2Results() {
   const { trajetData } = useRouteStore();
-  
+
   // If no trajet data is available, show a message
   if (!trajetData) {
     return (
@@ -39,19 +39,19 @@ function TripCO2Results() {
   // Get transport mode in French
   const getTransportModeName = (mode: string) => {
     const modeNames: Record<string, string> = {
-      voiture: 'la voiture',
-      voiture_electrique: 'la voiture électrique',
-      velo: 'le vélo',
-      velo_electrique: 'le vélo électrique',
-      pieton: 'la marche',
-      bus: 'le bus',
-      tram: 'le tram',
-      metro: 'le métro',
-      train: 'le train',
-      bateau: 'le bateau',
-      avion: 'l\'avion',
-      moto: 'la moto',
-      trottinette: 'la trottinette'
+      voiture: "la voiture",
+      voiture_electrique: "la voiture électrique",
+      velo: "le vélo",
+      velo_electrique: "le vélo électrique",
+      pieton: "la marche",
+      bus: "le bus",
+      tram: "le tram",
+      metro: "le métro",
+      train: "le train",
+      bateau: "le bateau",
+      avion: "l'avion",
+      moto: "la moto",
+      trottinette: "la trottinette",
     };
     return modeNames[mode] || mode;
   };
@@ -60,7 +60,8 @@ function TripCO2Results() {
     <div className='flex flex-col w-full lg:h-[600px] max-w-md mx-auto border border-green-900 rounded-lg p-6 shadow-md bg-white'>
       {/* Title */}
       <h2 className='text-lg font-semibold text-green-900 text-center'>
-        Vous avez choisi {getTransportModeName(trajetData.transportMode)} pour ce trajet
+        Vous avez choisi {getTransportModeName(trajetData.transportMode)} pour
+        ce trajet
       </h2>
 
       {/* Distance & Time */}
@@ -73,7 +74,9 @@ function TripCO2Results() {
             width={24}
             height={24}
           />
-          <span className='font-semibold'>{trajetData.distanceText || `${trajetData.distance.toFixed(1)} km`}</span>
+          <span className='font-semibold'>
+            {trajetData.distanceText || `${trajetData.distance.toFixed(1)} km`}
+          </span>
         </div>
         <div className='flex items-center gap-2 text-gray-700'>
           <Image
@@ -83,13 +86,17 @@ function TripCO2Results() {
             width={24}
             height={24}
           />
-          <span className='font-semibold'>{trajetData.durationText || `${Math.round(trajetData.duration / 60)} minutes`}</span>
+          <span className='font-semibold'>
+            {trajetData.durationText ||
+              `${Math.round(trajetData.duration / 60)} minutes`}
+          </span>
         </div>
       </div>
 
       {/* CO2 Emission */}
       <p className='text-gray-800 mt-3'>
-        ➝ <strong>Émission de CO₂ :</strong> {trajetData.emissions.toFixed(2)} kg
+        ➝ <strong>Émission de CO₂ :</strong> {trajetData.emissions.toFixed(2)}{" "}
+        kg
       </p>
 
       {/* Equivalence */}
@@ -103,7 +110,8 @@ function TripCO2Results() {
             width={24}
             height={24}
           />
-          {(trajetData.emissions * 0.42).toFixed(2)} litre d&apos;essence consommé
+          {(trajetData.emissions * 0.42).toFixed(2)} litre d&apos;essence
+          consommé
         </li>
         <li className='flex items-center gap-4 text-sm'>
           <Image
@@ -113,7 +121,8 @@ function TripCO2Results() {
             width={24}
             height={24}
           />
-          {Math.round(trajetData.emissions * 4)} heures de chauffage d&apos;une maison moyenne
+          {Math.round(trajetData.emissions * 4)} heures de chauffage d&apos;une
+          maison moyenne
         </li>
         <li className='flex items-center gap-4 text-sm'>
           <Image
@@ -123,7 +132,8 @@ function TripCO2Results() {
             width={24}
             height={24}
           />
-          {(trajetData.emissions * 0.55).toFixed(2)} kg de déchets ménagers incinérés
+          {(trajetData.emissions * 0.55).toFixed(2)} kg de déchets ménagers
+          incinérés
         </li>
       </ul>
 
@@ -166,11 +176,8 @@ function TripCO2Results() {
 }
 
 export default function CartePage() {
-  const { trajetData } = useRouteStore();
-
   return (
     <div className='relative h-auto w-full flex flex-col my-7'>
-      {/* Header */}
       <Container className='text-center'>
         <Heading>Résultats de votre trajet</Heading>
         <SubHeading>
@@ -178,14 +185,11 @@ export default function CartePage() {
         </SubHeading>
       </Container>
 
-      {/* Main Content */}
       <Container className='flex flex-col lg:flex-row lg:gap-x-5 gap-y-5 lg:px-6 px-3 mt-12'>
-        {/* CO2 Results Panel */}
         <div className='lg:w-1/3 w-full'>
           <TripCO2Results />
         </div>
 
-        {/* Map Panel */}
         <div className='lg:w-2/3 w-full'>
           <CarteClient />
         </div>
