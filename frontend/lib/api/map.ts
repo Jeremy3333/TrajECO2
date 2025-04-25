@@ -27,7 +27,7 @@ export const vehicleTypeMapping = {
   velo_electrique: "electric_bicycle",
   bus: "bus",
   tram: "tram",
-  metro: "metro",
+  metro: "subway",
   train: "train",
   avion: "plane",
   bateau: "boat",

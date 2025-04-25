@@ -3,22 +3,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import "leaflet-defaulticon-compatibility";
+import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import L from 'leaflet';
 import { useRouteStore } from '@/store/routeStore';
 
 // Helper function to determine route color based on transport mode
 function getRouteColor(mode: string): string {
   switch (mode) {
-    case 'velo':
-      return '#4CAF50'; // Green
-    case 'pieton':
-      return '#2196F3'; // Blue
+    // Ground transportation
     case 'voiture':
-      return '#F44336'; // Red
-    case 'metro':
-      return '#9C27B0'; // Purple
-    case 'velo_electrique':
+      return '#E53935'; // Bright Red
+    case 'voiture_electrique':
+      return '#43A047'; // Green
+    case 'pieton':
+      return '#1E88E5'; // Blue
+    case 'velo':
       return '#8BC34A'; // Light Green
+    case 'velo_electrique':
+      return '#26A69A'; // Teal
+    case 'trottinette':
+      return '#7CB342'; // Lime Green
+    case 'moto':
+      return '#F4511E'; // Deep Orange
+      
+    // Public transportation
+    case 'bus':
+      return '#6A1B9A'; // Purple
+    case 'metro':
+      return '#8E24AA'; // Deep Purple
+    case 'tram':
+      return '#D81B60'; // Pink
+    case 'train':
+      return '#3949AB'; // Indigo
+      
+    // Other transportation
+    case 'bateau':
+      return '#0097A7'; // Cyan
+    case 'avion':
+      return '#00838F'; // Dark Cyan
+      
+    // Default
     default:
       return '#FF9800'; // Orange as default
   }
@@ -70,11 +95,19 @@ function MapUpdater({
 // Legend component
 function Legend() {
   const transportModes = [
-    { mode: "voiture", name: "Voiture", color: "#F44336" },
-    { mode: "pieton", name: "À pied", color: "#2196F3" },
-    { mode: "velo", name: "Vélo", color: "#4CAF50" },
-    { mode: "metro", name: "Métro", color: "#9C27B0" },
-    { mode: "velo_electrique", name: "Vélo électrique", color: "#8BC34A" },
+    { mode: "voiture", name: "Voiture", color: "#E53935" },
+    { mode: "voiture_electrique", name: "Voiture électrique", color: "#43A047" },
+    { mode: "pieton", name: "À pied", color: "#1E88E5" },
+    { mode: "velo", name: "Vélo", color: "#8BC34A" },
+    { mode: "velo_electrique", name: "Vélo électrique", color: "#26A69A" },
+    { mode: "trottinette", name: "Trottinette", color: "#7CB342" },
+    { mode: "moto", name: "Moto", color: "#F4511E" },
+    { mode: "bus", name: "Bus", color: "#6A1B9A" },
+    { mode: "metro", name: "Métro", color: "#8E24AA" },
+    { mode: "tram", name: "Tram", color: "#D81B60" },
+    { mode: "train", name: "Train", color: "#3949AB" },
+    { mode: "bateau", name: "Bateau", color: "#0097A7" },
+    { mode: "avion", name: "Avion", color: "#00838F" },
     { mode: "other", name: "Autre", color: "#FF9800" },
   ];
 
@@ -158,11 +191,8 @@ export default function Carte() {
 
   // Initialize Leaflet icon settings
   useEffect(() => {
-    L.Icon.Default.mergeOptions({
-      iconRetinaUrl: "/leaflet/marker-icon-2x.png",
-      iconUrl: "/leaflet/marker-icon.png",
-      shadowUrl: "/leaflet/marker-shadow.png",
-    });
+    // The leaflet-defaulticon-compatibility package handles this now
+    // No need for manual icon initialization
   }, []);
 
   return (
