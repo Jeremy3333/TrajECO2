@@ -3,8 +3,10 @@ package com.example.trajeco.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "vehicle_emissions")
 public class VehicleEmission {
 
     //make a constructor with all arguments
