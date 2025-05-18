@@ -19,14 +19,13 @@ public class VehicleEmission {
     }
 
     @Id
+    @Column(name = "vehicle_name")
     private String vehicleName;
 
-    @Column(nullable = false)
+    @Column(name = "co2_emission", nullable = false)
     private double co2Emission;
 
-    @Column(nullable = false)
-
-
+    @Column(name = "user_login", nullable = false)
     private String userLogin;
 
     // Getters and Setters

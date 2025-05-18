@@ -83,6 +83,7 @@ class MapServiceTest {
     @Test
     void getGeoCoordinates_NoResults_ReturnsNotFound() throws IOException, InterruptedException {
         // Arrange
+        when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn("[]");
         when(httpClient.<String>send(any(), any())).thenReturn(httpResponse);
 
@@ -90,7 +91,7 @@ class MapServiceTest {
         ResponseEntity<geoCoordsResponseDTO> response = mapService.getGeoCoordinates(new addressDTO("NonExistentPlace"));
 
         // Assert
-        assertTrue(response.getStatusCode().is4xxClientError());
+        assertEquals(404, response.getStatusCode().value());
     }
 
     @Test
@@ -98,27 +99,21 @@ class MapServiceTest {
         // Arrange
         String validJson = """
             {
+                "status": "OK",
                 "routes": [{
                     "overview_polyline": {"points": "test_polyline"},
                     "legs": [{
-                        "distance": {"text": "468 km"},
-                        "duration": {"text": "4 hours 42 mins"},
+                        "distance": {"text": "468 km", "value": 468000},
+                        "duration": {"text": "4 hours 42 mins", "value": 16920},
                         "steps": [
-                            {"distance": {"text": "1 km"}, "duration": {"text": "2 mins"}, "html_instructions": "Go straight", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "2 km"}, "duration": {"text": "3 mins"}, "html_instructions": "Turn right", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "3 km"}, "duration": {"text": "4 mins"}, "html_instructions": "Turn left", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "4 km"}, "duration": {"text": "5 mins"}, "html_instructions": "Continue", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "5 km"}, "duration": {"text": "6 mins"}, "html_instructions": "Exit", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "6 km"}, "duration": {"text": "7 mins"}, "html_instructions": "Merge", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "7 km"}, "duration": {"text": "8 mins"}, "html_instructions": "Take exit", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "8 km"}, "duration": {"text": "9 mins"}, "html_instructions": "Continue", "travel_mode": "DRIVING"},
-                            {"distance": {"text": "9 km"}, "duration": {"text": "10 mins"}, "html_instructions": "Arrive", "travel_mode": "DRIVING"}
+                            {"distance": {"text": "1 km"}, "duration": {"text": "2 mins"}, "html_instructions": "Go straight", "travel_mode": "DRIVING"}
                         ]
                     }]
                 }]
             }
             """;
 
+        when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(validJson);
         when(httpClient.<String>send(any(), any())).thenReturn(httpResponse);
         when(emissionProvider.calculateEmission(any(), any(), any(), any())).thenReturn(100.0);
@@ -136,9 +131,8 @@ class MapServiceTest {
 
         // Assert
         assertNotNull(response);
-        double distance = Double.parseDouble(response.distance().replaceAll("[^0-9.]", ""));
-        assertTrue(distance >= 460 && distance <= 470);
-        assertTrue(response.duration().contains("4 hours"));
+        assertEquals("468 km", response.distance());
+        assertEquals("4 hours 42 mins", response.duration());
         assertEquals("driving", response.transportMode());
         assertEquals(100.0, response.co2Emission());
         assertEquals(37, response.numberOfSteps());
@@ -165,10 +159,12 @@ class MapServiceTest {
         // Arrange
         String noRoutesJson = """
             {
+                "status": "ZERO_RESULTS",
                 "routes": []
             }
             """;
 
+        when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(noRoutesJson);
         when(httpClient.<String>send(any(), any())).thenReturn(httpResponse);
 
