@@ -1,22 +1,5 @@
 package com.example.trajeco.Service;
 
-import com.example.trajeco.dto.addressDTO;
-import com.example.trajeco.dto.directionsRequestDto;
-import com.example.trajeco.dto.geoCoordsResponseDTO;
-import com.example.trajeco.exception.BadRequestException;
-import com.example.trajeco.exception.NotFoundException;
-import com.example.trajeco.util.EmissionProvider;
-import com.example.trajeco.util.JwtTokenProvider;
-import com.example.trajeco.dto.directionsResponseDto;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import io.github.cdimascio.dotenv.Dotenv;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -27,27 +10,37 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import com.example.trajeco.dto.addressDTO;
+import com.example.trajeco.dto.directionsRequestDto;
+import com.example.trajeco.dto.directionsResponseDto;
+import com.example.trajeco.dto.geoCoordsResponseDTO;
+import com.example.trajeco.exception.BadRequestException;
+import com.example.trajeco.exception.NotFoundException;
+import com.example.trajeco.util.EmissionProvider;
+import com.example.trajeco.util.JwtTokenProvider;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import io.github.cdimascio.dotenv.Dotenv;
+
 @Service
 public class MapService {
-
     private final HttpClient httpClient;
     private final String googleMapsApiKey;
-    
-    public MapService(HttpClient httpClient) {
-        this.httpClient = httpClient;
+    private final JwtTokenProvider jwtTokenProvider;
+    protected final EmissionProvider emissionProvider;
+
+    @Autowired
+    public MapService(JwtTokenProvider jwtTokenProvider, EmissionProvider emissionProvider) {
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.emissionProvider = emissionProvider;
+        this.httpClient = HttpClient.newHttpClient();
         Dotenv dotenv = Dotenv.load();
         this.googleMapsApiKey = dotenv.get("GOOGLE_MAPS_API_KEY");
-    }
-
-    @Autowired
-    JwtTokenProvider jwtTokenProvider;
-
-    @Autowired
-    EmissionProvider emissionProvider;
-
-    
-    public MapService() {
-        this(HttpClient.newHttpClient());
     }
 
     public ResponseEntity<geoCoordsResponseDTO> getGeoCoordinates(addressDTO adresses) {

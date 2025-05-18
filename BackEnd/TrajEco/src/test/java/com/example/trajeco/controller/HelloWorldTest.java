@@ -1,8 +1,7 @@
 package com.example.trajeco.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class HelloWorldTest {
 
