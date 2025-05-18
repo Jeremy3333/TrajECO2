@@ -7,26 +7,28 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "journeys")
 public class Journey {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // Auto-generated ID
+    private Long id; 
 
     private String departurePoint;
 
     private String arrivalPoint;
 
-    private String modeOfTransport; // Mode of transport
+    private String modeOfTransport; 
 
-    private String time; // Time in hours
+    private String time; 
 
-    private double co2Emissions; // CO2 emissions in kg
+    private double co2Emissions;
 
     @ManyToOne
     @JoinColumn(name = "user_login", nullable = false)
-    private User user; // Reference to the user who owns the journey
+    private User user; 
 
     // Getters and setters
     public Long getId() {

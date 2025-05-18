@@ -8,21 +8,22 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "added_data")
 public class AddedData {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // Auto-generated ID
+    private Long id; 
 
     @ManyToOne
     @JoinColumn(name = "user_login", nullable = false)
-    private User user; // Reference to the user who added the data
+    private User user; 
 
     @Lob
-    private String jsonData; // JSON data
+    private String jsonData; 
 
-    // Getters and setters
     public Long getId() {
         return id;
     }
