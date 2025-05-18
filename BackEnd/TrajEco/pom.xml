@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.4</version>
+        <version>3.2.4</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example</groupId>
@@ -15,25 +15,25 @@
     <packaging>war</packaging>
     <name>TrajEco</name>
     <description>TrajEco</description>
-    <url />
-    <licenses>
-        <license />
-    </licenses>
-    <developers>
-        <developer />
-    </developers>
-    <scm>
-        <connection />
-        <developerConnection />
-        <tag />
-        <url />
-    </scm>
+    <url>https://gitlab.univ-lyon1.fr/grp08/groupe08-mif10-2024</url>
     <properties>
         <java.version>21</java.version>
         <sonar.projectKey>grp08_groupe08-mif10-2024_AZXXvT5YRe7mU3_qr5KB</sonar.projectKey>
         <sonar.projectName>groupe08-Mif10-2024</sonar.projectName>
         <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
     </properties>
+    <licenses>
+        <license>
+            <name>The MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>TrajEco Team</name>
+            <organization>Université Claude Bernard Lyon 1</organization>
+        </developer>
+    </developers>
     <dependencies>
         <dependency>
             <groupId>javax.servlet</groupId>
