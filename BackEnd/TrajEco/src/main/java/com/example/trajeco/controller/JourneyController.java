@@ -21,7 +21,7 @@ import com.example.trajeco.util.JwtTokenProvider;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
-@RequestMapping("/trajet")
+@RequestMapping("/api/trajet")
 public class JourneyController {
 
     @Autowired
