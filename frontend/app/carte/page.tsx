@@ -101,7 +101,7 @@ function TripCO2Results() {
 
       {/* Equivalence */}
       <p className='text-gray-800 mt-2'>➝ Cela équivaut à :</p>
-      <ul className='mt-8 flex flex-col gap-3 items-start'>
+      <ul className='mt-8 flex flex-col gap-3 items-start dark:text-gray-800'>
         <li className='flex items-center gap-4 text-sm'>
           <Image
             src={Diesel}
