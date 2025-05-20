@@ -13,6 +13,6 @@
     ]
   },
   "ignorePatterns": [
-    "app/components/ui/"
+    "components/ui/"
   ]
 }
