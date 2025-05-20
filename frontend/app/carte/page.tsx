@@ -7,6 +7,7 @@ import Container from "@/components/common/Container";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation"; // YANIS 
 
 // Import icons
 import Bicycle from "@/public/icons/bike.svg";
@@ -26,6 +27,7 @@ const CarteClient = dynamic(
 
 function TripCO2Results() {
   const { trajetData } = useRouteStore();
+  const router = useRouter(); // YANIS
 
   // If no trajet data is available, show a message
   if (!trajetData) {
@@ -35,6 +37,41 @@ function TripCO2Results() {
       </div>
     );
   }
+
+    const handleCompareModes = () => {
+    if (trajetData) {
+      console.log("handleCompareModes appelé."); // Nouveau log
+      console.log("trajetData:", trajetData); // Nouveau log
+
+      const encodedDepart = encodeURIComponent(trajetData.origin);
+      const encodedArrivee = encodeURIComponent(trajetData.destination);
+
+      console.log("Valeur de trajetData.origin:", trajetData.origin); // Nouveau log
+      console.log("Valeur de trajetData.destination:", trajetData.destination); // Nouveau log
+      console.log("encodedDepart:", encodedDepart); // Nouveau log
+      console.log("encodedArrivee:", encodedArrivee); // Nouveau log
+
+
+      const typeTrajetFromMode = (mode: string) => {
+        if (['avion'].includes(mode)) return 'Aérien';
+        if (['bateau'].includes(mode)) return 'Maritime';
+        return 'Terrestre';
+      };
+      
+      const typeTrajetValue = (trajetData as any).type || typeTrajetFromMode(trajetData.transportMode);
+      const encodedTypeTrajet = encodeURIComponent(typeTrajetValue);
+      
+      console.log("typeTrajetValue (avant encodage) :", typeTrajetValue); // Nouveau log
+      console.log("encodedTypeTrajet :", encodedTypeTrajet); // Nouveau log
+
+
+      const url = `/calcul-trajet?depart=${encodedDepart}&arrivee=${encodedArrivee}&typeTrajet=${encodedTypeTrajet}&openMoyenTransport=true`;
+      
+      console.log("URL générée pour la redirection:", url); // Nouveau log
+
+      router.push(url);
+    }
+  };
 
   // Get transport mode in French
   const getTransportModeName = (mode: string) => {
@@ -167,10 +204,13 @@ function TripCO2Results() {
       </div>
 
       {/* Compare Button */}
-      <Button className='w-full mt-auto font-semibold bg-secondary hover:bg-primary py-6 px-3 cursor-pointer rounded-md text-white '>
-        COMPARER AVEC D&apos;AUTRES MODES
-        <Image src={CompareArrow} alt='Time' className='w-5 h-5 ml-2.5' />
-      </Button>
+      <Button // YANIS MODIF
+  className='w-full mt-auto font-semibold bg-secondary hover:bg-primary py-6 px-3 cursor-pointer rounded-md text-white '
+  onClick={handleCompareModes} // <-- DÉPLACE CETTE LIGNE ICI
+  >
+  COMPARER AVEC D&apos;AUTRES MODES
+  <Image src={CompareArrow} alt='Time' className='w-5 h-5 ml-2.5' />
+</Button>
     </div>
   );
 }
