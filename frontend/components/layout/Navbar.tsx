@@ -94,7 +94,7 @@ export default function Navbar({ navigation }: { navigation: NavItem[] }) {
                   href={item.href}
                   className={classNames(
                     item.current
-                      ? "bg-secondary text-white dark:bg-primary dark:text-[#1A1A1A]"
+                      ? "bg-secondary text-white dark:bg-gray-700 dark:text-white"
                       : "text-primary hover:bg-primary/10 dark:text-[#B8D8B8] dark:hover:bg-primary/20",
                     "rounded-md px-2 lg:px-3 py-2 text-sm font-medium transition-colors duration-200 flex items-center"
                   )}
