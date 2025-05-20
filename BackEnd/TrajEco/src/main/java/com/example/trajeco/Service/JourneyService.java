@@ -1,14 +1,14 @@
 package com.example.trajeco.Service;
 
-import com.example.trajeco.dto.JournyResponseDTO;
-import com.example.trajeco.entity.Journey;
-import com.example.trajeco.repository.JourneyRepository;
-import com.example.trajeco.util.JwtTokenProvider;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.example.trajeco.dto.JournyResponseDTO;
+import com.example.trajeco.entity.Journey;
+import com.example.trajeco.repository.JourneyRepository;
+import com.example.trajeco.util.JwtTokenProvider;
 
 @Service
 public class JourneyService {
