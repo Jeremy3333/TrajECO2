@@ -1,97 +1,128 @@
 package com.example.trajeco.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.ResponseEntity;
 
 import com.example.trajeco.Service.MapService;
 import com.example.trajeco.dto.addressDTO;
+import com.example.trajeco.dto.directionsRequestDto;
+import com.example.trajeco.dto.directionsResponseDto;
 import com.example.trajeco.dto.geoCoordsResponseDTO;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import java.io.IOException;
+import java.util.ArrayList;
 
 @ExtendWith(MockitoExtension.class)
 class MapControllerTest {
     @Mock
     private MapService mapService;
+
+    @InjectMocks
     private MapController mapController;
 
-    @BeforeEach
-    public void setUp() {
-        mapController = new MapController(mapService);
-    }
-
-
-
+    // GeoCoords Tests
     @Test
-    void geoCoordsWithNoBodyError400() {
-        when(mapService.getGeoCoordinates(null)).thenReturn(ResponseEntity.badRequest().build());
-        var response = mapController.geoCoords(null);
-        assertEquals(400, response.getStatusCode().value());
-    }
+    void geoCoords_ValidAddress_ReturnsOk() {
+        geoCoordsResponseDTO expectedDto = new geoCoordsResponseDTO("lat", "lon", "name", "display_name");
+        ResponseEntity<geoCoordsResponseDTO> expectedResponse = ResponseEntity.ok(expectedDto);
 
-    @Test
-    void geoCoordsWithNullAddressError400() {
-        addressDTO adresses = new addressDTO(null);
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.badRequest().build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(400, response.getStatusCode().value());
+        when(mapService.getGeoCoordinates(any(addressDTO.class))).thenReturn(expectedResponse);
+
+        ResponseEntity<geoCoordsResponseDTO> actualResponse = mapController.geoCoords(new addressDTO("Valid Address"));
+
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+        assertEquals(expectedDto, actualResponse.getBody());
+        verify(mapService).getGeoCoordinates(any(addressDTO.class));
     }
 
     @Test
-    void geoCoordsWithEmptyAddressError400() {
-        addressDTO adresses = new addressDTO("");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.badRequest().build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(400, response.getStatusCode().value());
+    void geoCoords_InvalidAddress_ReturnsBadRequest() {
+        addressDTO invalidAddress = new addressDTO("");
+        ResponseEntity<geoCoordsResponseDTO> expectedResponse = ResponseEntity.badRequest().build();
+
+        when(mapService.getGeoCoordinates(invalidAddress)).thenReturn(expectedResponse);
+
+        ResponseEntity<geoCoordsResponseDTO> actualResponse = mapController.geoCoords(invalidAddress);
+
+        assertEquals(HttpStatus.BAD_REQUEST, actualResponse.getStatusCode());
+        verify(mapService).getGeoCoordinates(invalidAddress);
     }
 
     @Test
-    void geoCoordsResponseIOExeptionError500() throws Exception {
-        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.internalServerError().build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(500, response.getStatusCode().value());
+    void geoCoords_ServiceError_ReturnsInternalServerError() {
+        addressDTO address = new addressDTO("Error Address");
+        ResponseEntity<geoCoordsResponseDTO> expectedResponse = ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+
+        when(mapService.getGeoCoordinates(address)).thenReturn(expectedResponse);
+
+        ResponseEntity<geoCoordsResponseDTO> actualResponse = mapController.geoCoords(address);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, actualResponse.getStatusCode());
+        verify(mapService).getGeoCoordinates(address);
+    }
+
+    // GetDirections Tests
+    @Test
+    void getDirections_ValidRequest_ReturnsOk() throws IOException, InterruptedException {
+        directionsRequestDto request = new directionsRequestDto("p1", "p2", "mode", "transit", "vehicle");
+        directionsResponseDto expectedDto = new directionsResponseDto(3, "dist", "duration", "transport", 23, 43, new ArrayList<>(), "polyline");
+
+        when(mapService.getDirection(any(directionsRequestDto.class))).thenReturn(expectedDto);
+
+        ResponseEntity<directionsResponseDto> response = mapController.getDirections(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(expectedDto, response.getBody());
     }
 
     @Test
-    void geoCoordsResponseInterruptedExceptionError500() throws Exception {
-        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.internalServerError().build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(500, response.getStatusCode().value());
+    void getDirections_IllegalArgument_ReturnsBadRequest() throws Exception {
+        directionsRequestDto request = new directionsRequestDto("p1", "p2", "invalid", "transit", "vehicle");
+
+        when(mapService.getDirection(any())).thenThrow(new IllegalArgumentException("Invalid argument"));
+
+        ResponseEntity<directionsResponseDto> response = mapController.getDirections(request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNull(response.getBody());
     }
 
     @Test
-    void geoCoordsMapperIOExceptionError500() throws Exception {
-        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.internalServerError().build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(500, response.getStatusCode().value());
+    void getDirections_IOException_ReturnsInternalServerError() throws Exception {
+        directionsRequestDto request = new directionsRequestDto("p1", "p2", "mode", "transit", "vehicle");
+
+        when(mapService.getDirection(any())).thenThrow(new IOException("IO error"));
+
+        ResponseEntity<directionsResponseDto> response = mapController.getDirections(request);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNull(response.getBody());
     }
 
     @Test
-    void geoCoordsWithValidAddress() throws Exception {
-        addressDTO adresses = new addressDTO("1600 Amphitheatre Parkway, Mountain View, CA");
-        var geoCoordsResponse = new geoCoordsResponseDTO("37.422", "-122.084", "Googleplex", "Googleplex, Amphitheatre Parkway, Mountain View, CA");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.ok(geoCoordsResponse));
-        var response = mapController.geoCoords(adresses);
-        assertEquals(200, response.getStatusCode().value());
-        var body = response.getBody();
-        assertNotNull(body);
-        assertEquals("37.422", body.lat());
-        assertEquals("-122.084", body.lon());
-    }
+    void getDirections_InterruptedException_ReturnsInternalServerErrorAndInterruptsThread() throws Exception {
+        directionsRequestDto request = new directionsRequestDto("p1", "p2", "mode", "transit", "vehicle");
 
-    @Test
-    void geoCoordsWhenApiReturnsEmptyResponse() throws Exception {
-        addressDTO adresses = new addressDTO("Invalid Address");
-        when(mapService.getGeoCoordinates(adresses)).thenReturn(ResponseEntity.status(404).build());
-        var response = mapController.geoCoords(adresses);
-        assertEquals(404, response.getStatusCode().value());
+        when(mapService.getDirection(any())).thenThrow(new InterruptedException("Interrupted"));
+
+        try {
+            ResponseEntity<directionsResponseDto> response = mapController.getDirections(request);
+
+            assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+            assertNull(response.getBody());
+            assertTrue(Thread.interrupted(), "Thread should be interrupted after handling InterruptedException");
+        } finally {
+            // Ensure interrupted status is cleared to avoid affecting other tests
+            Thread.interrupted();
+        }
     }
 }
