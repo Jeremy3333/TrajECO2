@@ -1,12 +1,13 @@
 "use client";
 import { z } from "zod";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/use-toast";
 import apiClient from "@/lib/axios";
+import NaiveRadio from "@/components/forms/NaiveRadio";
 
 const validationSchema = z.object({
   typeInformation: z.string().min(1, "Le type d'information est requis"),
@@ -47,20 +48,9 @@ export default function EnrichirPage() {
     }
   }, [push]);
 
-  const fields =
-    selectedType === "Emission électrique locale"
+  const fields = useMemo(() => {
+  return selectedType === "Emission électrique locale"
       ? [
-          {
-            name: "typeInformation",
-            label: "Type d'information",
-            type: "radio",
-            options: [
-              { label: "Emission électrique locale", value: "Emission électrique locale" },
-              { label: "Données de mon véhicule", value: "Données de mon véhicule" },
-            ],
-            defaultValue: "Emission électrique locale",
-            onChange: (value: string) => setSelectedType(value),
-          },
           {
             name: "ville",
             label: "Ville",
@@ -78,20 +68,10 @@ export default function EnrichirPage() {
             label: "Source d'information",
             type: "text",
             placeholder: "e.g. insee.fr",
+            optional : true,
           },
         ]
       : [
-          {
-            name: "typeInformation",
-            label: "Type d'information",
-            type: "radio",
-            options: [
-              { label: "Emission électrique locale", value: "Emission électrique locale" },
-              { label: "Données de mon véhicule", value: "Données de mon véhicule" },
-            ],
-            defaultValue: "Emission électrique locale",
-            onChange: (value: string) => setSelectedType(value),
-          },
           {
             name: "voiture",
             label: "Votre voiture",
@@ -109,9 +89,12 @@ export default function EnrichirPage() {
             label: "Source d'information",
             type: "text",
             placeholder: "e.g. insee.fr",
+            optional : true,
           },
-        ];
+        ]
+      }, [selectedType]);
 
+      console.log("selectedType", selectedType);
   return (
     <Container className="w-full h-full mt-8 md:mt-12 items-center justify-center gap-12 py-5 md:py-8">
       <Container>
@@ -120,13 +103,25 @@ export default function EnrichirPage() {
           Contribuez à notre base de données écologique
         </SubHeading>
       </Container>
+      <NaiveRadio
+        name="typeInformation"
+        label="Type d'information"
+        value={selectedType}
+        onChange={(e) => setSelectedType(e.target.value)}
+        options={[
+          { value: "Emission électrique locale", label: "Émission électrique locale" },
+          { value: "Emission voiture", label: "Émission voiture" },
+        ]}
+      />
       <FormRenderer
         validationSchema={validationSchema}
+        //@ts-ignore
         fields={fields}
         handleFormSubmit={handleFormSubmit}
         initialValues={{ typeInformation: "Emission électrique locale" }}
         readOnly={false}
         className="w-full max-w-md"
+        disableSubmit={true}
       />
     </Container>
   );
