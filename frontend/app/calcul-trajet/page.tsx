@@ -1,13 +1,14 @@
 "use client";
 import { z } from "zod";
 import FormRenderer from "@/components/forms/FormRenderer";
-import { moyensTransportOptions } from "@/lib/utils";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
 import { getRouteData, getGeoCoordinates } from "@/lib/api/map";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import apiClient from "@/lib/axios";
+import {VehicleEmission} from "@/types/api";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
@@ -15,26 +16,7 @@ const validationSchema = z.object({
   typeTrajet: z.enum(["terrestre", "maritime"], {
     errorMap: () => ({ message: "Le type de trajet est requis" }),
   }),
-  moyenTransport: z.enum(
-    [
-      "voiture",
-      "voiture_electrique",
-      "train",
-      "tram",
-      "bus",
-      "velo",
-      "pieton",
-      "bateau",
-      "avion",
-      "moto",
-      "trottinette",
-      "velo_electrique",
-      "metro",
-    ],
-    {
-      errorMap: () => ({ message: "Le moyen de transport est requis" }),
-    }
-  ),
+  moyenTransport: z.string()
 });
 
 type FormData = z.infer<typeof validationSchema>;
@@ -43,18 +25,38 @@ export default function CalculTrajet() {
   const { setTrajetData } = useRouteStore();
   const { push } = useRouter();
 
+  const [vehicles, setVehicles] = useState<VehicleEmission[]>([]);
+
+   useEffect(() => {
+    apiClient.get("/emissions")
+      .then(res => {
+        console.log("Emissions data:", res.data);
+        setVehicles(res.data);
+      })
+      .catch(err => {
+        console.error("Error fetching emissions:", err);
+      });
+  }, []);
+
   const handleFormSubmit = useCallback(async (data: FormData) => {
+
+    
     try {
       const [departCoords, arriveCoords] = await Promise.all([
         getGeoCoordinates(data.pointDepart),
         getGeoCoordinates(data.pointArrive),
       ]);
-
+      const vehicle :any = vehicles.find(
+        (vehicle) => vehicle.vehicleName === data.moyenTransport
+      );
+      console.log("Vehicle data:", vehicle);
+      
       const routeData = await getRouteData(
         departCoords as [number, number],
         arriveCoords as [number, number],
-        data.moyenTransport as any
+        vehicle
       );
+      
 
       if (
         !routeData ||
@@ -81,6 +83,7 @@ export default function CalculTrajet() {
         durationText: rawData.durationText
       };
       
+      // @ts-ignore
       setTrajetData(trajetDataToStore);
 
       // Navigate to the map page after a small delay to ensure state is updated
@@ -90,7 +93,7 @@ export default function CalculTrajet() {
     } catch (error) {
       console.error("Error calculating route:", error);
     }
-  }, [push, setTrajetData]);
+  }, [push, setTrajetData, vehicles]);
 
   return (
     <Container className='w-full items-center justify-center gap-12 py-5 md:py-8'>
@@ -128,7 +131,12 @@ export default function CalculTrajet() {
             name: "moyenTransport",
             label: "Moyen de transport",
             type: "select",
-            options: moyensTransportOptions,
+            options: vehicles.map((vehicle: any) => ({
+              value: vehicle.vehicleName,
+              label: vehicle.vehicleName,
+            })),
+            placeholder: "Sélectionnez un véhicule",
+            required: true,
           },
         ]}
         handleFormSubmit={handleFormSubmit}

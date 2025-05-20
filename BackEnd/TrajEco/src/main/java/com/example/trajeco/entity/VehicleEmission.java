@@ -10,7 +10,8 @@ import jakarta.persistence.Table;
 public class VehicleEmission {
 
     //make a constructor with all arguments
-    public VehicleEmission(String vehicleName, double co2Emission, String userLogin) {
+    public VehicleEmission(String mode,String vehicleName, double co2Emission, String userLogin) {
+        this.mode = mode;
         this.vehicleName = vehicleName;
         this.co2Emission = co2Emission;
         this.userLogin = userLogin;
@@ -22,6 +23,9 @@ public class VehicleEmission {
     @Column(name = "vehicle_name")
     private String vehicleName;
 
+    @Column(nullable = false)
+    private String mode;
+    
     @Column(name = "co2_emission", nullable = false)
     private double co2Emission;
 
@@ -35,6 +39,13 @@ public class VehicleEmission {
 
     public void setVehicleName(String vehicleName) {
         this.vehicleName = vehicleName;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+    public void setMode(String mode) {
+        this.mode = mode;
     }
 
     public double getCo2Emission() {
