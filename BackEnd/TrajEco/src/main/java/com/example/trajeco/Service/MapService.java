@@ -182,7 +182,7 @@ public class MapService {
 
                                     stepInfoList.add(new directionsResponseDto.StepInfo(stepMode, stepDistance, stepDuration, stepInstructions));
                                 }
-
+                                System.out.println("Step Info List: " + requestDTO.VehicleType());
                                 double Emission = emissionProvider.calculateEmission(requestDTO.VehicleType(), duration, distance, transportMode);
                                 
 
