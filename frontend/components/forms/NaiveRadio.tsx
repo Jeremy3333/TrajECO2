@@ -1,6 +1,4 @@
 import { cn } from "@/lib/utils";
-import { RadioProps } from "@/types/form";
-import { useFormContext } from "react-hook-form";
 
 type Props ={
   value: string;
@@ -12,13 +10,16 @@ type Props ={
 
 const NaiveRadio: React.FC<Props> = ({
   name, 
-  label,
   value,
+  label,
   onChange,
   ...props
 }) => {
   return (
     <div>
+      <label className='block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'>
+        {label}
+        </label>
       {props.options?.map((option) => (
       <div key={option.value} className={cn("flex items-center mb-2")}>
         <input
