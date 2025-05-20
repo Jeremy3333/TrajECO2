@@ -1,4 +1,4 @@
-![image](uploads/3aa45fbc8875750d16b0944aa7231846/image.png)
+![image](https://i.ibb.co/jPBZfFjr/image.png)
 # TrajECO<sub>2</sub>
 TrajECO<sub>2</sub> est une plateforme collaborative permettant aux utilisateurs de renseigner, estimer et comparer les émissions de CO₂ de leurs trajets selon les modes de transport. Elle s'inscrit dans une démarche de sensibilisation aux impacts environnementaux et propose des choix de transport plus durables.
 
