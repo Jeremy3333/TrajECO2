@@ -25,6 +25,7 @@ function FormRenderer<T extends z.ZodType>({
   handleFormSubmit,
   className = "",
   hasGridLayout = false,
+  disableSubmit = false,
 }: {
   fields: Fields;
   validationSchema: T;
@@ -33,6 +34,7 @@ function FormRenderer<T extends z.ZodType>({
   className?: string;
   handleFormSubmit: (data: z.infer<T>) => Promise<void>;
   hasGridLayout?: boolean;
+  disableSubmit?: boolean;
 }) {
   const methods = useForm<z.infer<T>>({
     resolver: zodResolver(validationSchema),
@@ -95,7 +97,7 @@ function FormRenderer<T extends z.ZodType>({
         {!readOnly && (
           <>
             <SubmitButton
-              disabled={methods.formState.isSubmitting}
+              disabled={methods.formState.isSubmitting || disableSubmit}
               fullWidth
               className='mt-4'
               title={"Envoyer"}

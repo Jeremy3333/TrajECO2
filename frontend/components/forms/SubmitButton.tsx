@@ -66,6 +66,7 @@ const SubmitButton = ({
         variant === "ghost" && "bg-transparent text-primary hover:bg-primary/10",
         variant === "gradient" && "bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-600 hover:to-indigo-700",
         (disabled || isLoading) && "opacity-70 cursor-not-allowed pointer-events-none",
+        disabled && "cursor-not-allowed",
         isLoading && "relative",
         showSuccess && "bg-green-500 text-white",
         className

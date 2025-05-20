@@ -8,7 +8,8 @@ type MyInputProps = {
   readOnly?: boolean;
   label: string;
   error?: { message: string };
-  required?: boolean;
+  required?: boolean;  
+  optional?: boolean;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 const MyInput = ({
@@ -19,13 +20,14 @@ const MyInput = ({
   label,
   error,
   required,
+  optional = false,
   ...props
 }: MyInputProps) => {
   return (
     <div className='flex flex-col gap-2'>
       <label className='text-sm font-medium text-gray-700 dark:text-accent/95 flex items-center gap-1.5'>
         {label}
-      {required && (
+      {(required && !optional) &&  (
         <span className='font-medium text-red-500'>*</span>
       )}
       </label>
