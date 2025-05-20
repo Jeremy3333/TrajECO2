@@ -1,18 +1,20 @@
+// app/calcul-trajet/page.tsx
 "use client";
+
 import { z } from "zod";
 import FormRenderer from "@/components/forms/FormRenderer";
 import { Heading, SubHeading } from "@/components/common/Heading";
 import Container from "@/components/common/Container";
 import { useRouteStore } from "@/store/routeStore";
 import { getRouteData, getGeoCoordinates } from "@/lib/api/map";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import apiClient from "@/lib/axios";
 import {VehicleEmission} from "@/types/api";
 
 const validationSchema = z.object({
   pointDepart: z.string().min(1, "Le point de départ est requis"),
-  pointArrive: z.string().min(1, "Le point d'arrivée est requis"),
+  pointArrivee: z.string().min(1, "Le point d'arrivée est requis"),
   typeTrajet: z.enum(["terrestre", "maritime"], {
     errorMap: () => ({ message: "Le type de trajet est requis" }),
   }),
@@ -24,6 +26,58 @@ type FormData = z.infer<typeof validationSchema>;
 export default function CalculTrajet() {
   const { setTrajetData } = useRouteStore();
   const { push } = useRouter();
+  const searchParams = useSearchParams(); // Hook pour lire les paramètres d'URL
+
+  // Nouveau state pour les valeurs initiales du formulaire
+  const [initialFormValues, setInitialFormValues] = useState<FormData>({
+    pointDepart: "",
+    pointArrivee: "",
+    typeTrajet: "terrestre", // Ou une autre valeur par défaut si tu en as une
+    moyenTransport: "voiture", // Ou une autre valeur par défaut
+  });
+
+  // useEffect pour lire les paramètres d'URL et mettre à jour initialFormValues
+  useEffect(() => {
+    console.log("useEffect dans CalculTrajetPage est déclenché."); // Nouveau log
+
+    const departParam = searchParams.get("depart");
+    const arriveeParam = searchParams.get("arrivee");
+    const typeTrajetParam = searchParams.get("typeTrajet");
+    const openMoyenTransportParam = searchParams.get("openMoyenTransport");
+
+    console.log("Paramètre 'depart' lu de l'URL:", departParam); // Nouveau log
+    console.log("Paramètre 'arrivee' lu de l'URL:", arriveeParam); // Nouveau log
+    console.log("Paramètre 'typeTrajet' lu de l'URL:", typeTrajetParam); // Nouveau log
+    console.log("Paramètre 'openMoyenTransport' lu de l'URL:", openMoyenTransportParam); // Nouveau log
+
+    const newInitialValues: Partial<FormData> = {};
+    
+    if (departParam) {
+      newInitialValues.pointDepart = decodeURIComponent(departParam);
+    }
+    if (arriveeParam) {
+      newInitialValues.pointArrivee = decodeURIComponent(arriveeParam);
+    }
+    if (typeTrajetParam) {
+      const normalizedTypeTrajet = typeTrajetParam.toLowerCase() as "terrestre" | "maritime";
+      if (validationSchema.shape.typeTrajet.options.includes(normalizedTypeTrajet)) {
+        newInitialValues.typeTrajet = normalizedTypeTrajet;
+      }
+    }
+
+    console.log("newInitialValues préparées :", newInitialValues); // Nouveau log
+
+    setInitialFormValues((prevValues) => {
+      const finalValues = {
+        ...prevValues,
+        ...newInitialValues,
+      };
+      console.log("Valeurs initiales finales du formulaire (initialFormValues):", finalValues); // Nouveau log
+      return finalValues;
+    });
+
+  }, [searchParams]);
+
 
   const [vehicles, setVehicles] = useState<VehicleEmission[]>([]);
 
@@ -44,7 +98,7 @@ export default function CalculTrajet() {
     try {
       const [departCoords, arriveCoords] = await Promise.all([
         getGeoCoordinates(data.pointDepart),
-        getGeoCoordinates(data.pointArrive),
+        getGeoCoordinates(data.pointArrivee),
       ]);
       const vehicle :any = vehicles.find(
         (vehicle) => vehicle.vehicleName === data.moyenTransport
@@ -54,7 +108,7 @@ export default function CalculTrajet() {
       const routeData = await getRouteData(
         departCoords as [number, number],
         arriveCoords as [number, number],
-        vehicle
+        data.moyenTransport as any // Cast temporaire si TransportMode est plus large que data.moyenTransport
       );
       
 
@@ -64,6 +118,7 @@ export default function CalculTrajet() {
         routeData.features.length === 0
       ) {
         console.error("No route data found");
+        // Tu pourrais afficher un message d'erreur à l'utilisateur ici
         return;
       }
 
@@ -71,6 +126,8 @@ export default function CalculTrajet() {
       const rawData = routeData.features[0].properties.rawData;
       
       const trajetDataToStore = {
+        origin: data.pointDepart,
+        destination: data.pointArrivee,
         startCoords: departCoords as [number, number],
         endCoords: arriveCoords as [number, number],
         distance: routeData.features[0].properties.summary.distance,
@@ -80,7 +137,8 @@ export default function CalculTrajet() {
         transportMode: data.moyenTransport,
         // Add text versions for display
         distanceText: rawData.distanceText,
-        durationText: rawData.durationText
+        durationText: rawData.durationText,
+        type: data.typeTrajet, // AJOUTE CETTE LIGNE - Enregistre le type de trajet dans le store
       };
       
       // @ts-ignore
@@ -92,6 +150,7 @@ export default function CalculTrajet() {
       }, 100);
     } catch (error) {
       console.error("Error calculating route:", error);
+      // Gérer l'erreur, par exemple, afficher un message à l'utilisateur
     }
   }, [push, setTrajetData, vehicles]);
 
@@ -104,6 +163,7 @@ export default function CalculTrajet() {
         </SubHeading>
       </Container>
       <FormRenderer
+        key={`<span class="math-inline">\{initialFormValues\.pointDepart\}\-</span>{initialFormValues.pointArrivee}`}
         validationSchema={validationSchema}
         fields={[
           {
@@ -113,7 +173,7 @@ export default function CalculTrajet() {
             placeholder: "Entrez le point de départ",
           },
           {
-            name: "pointArrive",
+            name: "pointArrivee", 
             label: "Point d'arrivée",
             type: "address",
             placeholder: "Entrez le point d'arrivée",
@@ -140,7 +200,7 @@ export default function CalculTrajet() {
           },
         ]}
         handleFormSubmit={handleFormSubmit}
-        initialValues={{}}
+        initialValues={initialFormValues} // UTILISE LE NOUVEL ÉTAT ICI
         readOnly={false}
         className='w-full max-w-md'
         hasGridLayout={false}
