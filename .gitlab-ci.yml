@@ -73,6 +73,7 @@ backend_test:
     - cd BackEnd/TrajEco
     - chmod +x ci/setup-mvn-proxy.sh
     - ./ci/setup-mvn-proxy.sh
+    - echo "GOOGLE_MAPS_API_KEY=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI" > .env
   script:
     - mvn test --batch-mode -Dspring.profiles.active=test
 
