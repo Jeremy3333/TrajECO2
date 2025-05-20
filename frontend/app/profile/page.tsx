@@ -241,7 +241,7 @@ export default function ProfilePage() {
             </Button>
             <Button
               variant="outline"
-              onClick={handlePasswordReset}
+              onClick={() => router.push(`/reset-password?email=${encodeURIComponent(profile?.email || "")}`)}
               className="w-full sm:w-auto hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             >
               <Lock className="mr-2 h-4 w-4" />
