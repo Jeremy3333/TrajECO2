@@ -123,8 +123,10 @@ const AddressInput = ({
         {required && <span className="font-medium text-red-500">*</span>}
       </label>
       <div className="relative">
+        {/* @ts-ignore */}
         <Input
           {...field}
+          {...props}
           value={inputValue}
           onChange={handleInputChange}
           onBlur={field.onBlur}
@@ -134,7 +136,6 @@ const AddressInput = ({
           defaultValue={defaultValue}
           readOnly={readOnly}
           className="bg-white dark:placeholder-gray-400 dark:bg-secondary/10 dark:text-white"
-          {...props}
         />
         {isLoading && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2">

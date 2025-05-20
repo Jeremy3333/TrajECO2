@@ -59,7 +59,7 @@ function FormItemRenderer({
         readOnly={readOnly}
         label={item.label}
         errorMsg={error?.message as string}
-        required={item.required}
+        required={true}
       />
     );
   }
@@ -86,8 +86,9 @@ function FormItemRenderer({
         defaultValue={defaultValue}
         readOnly={readOnly}
         label={item.label}
+        // @ts-ignore
         error={error}
-        required={item.required}
+        required={true}
         className={className}
         placeholder={item.placeholder || `Entrez ${item.label}`}
       />
@@ -96,7 +97,9 @@ function FormItemRenderer({
 
   return (
     <Component
-    required={item.required || true}
+    required={ true}
+    // @ts-ignore
+    optional={item.optional} 
     field={field}
     defaultValue={defaultValue}
     readOnly={readOnly}

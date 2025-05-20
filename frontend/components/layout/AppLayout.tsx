@@ -17,7 +17,6 @@ const navigation: NavItem[] = [
   { name: "Calculer mon trajet", href: "/calcul-trajet", current: true },
   { name: "Carte", href: "/carte", current: false },
   { name: "Enrichir", href: "/enrichir", current: false, protected: true },
-  { name: "Profil", href: "/profile", current: false, protected: true },
   // { name: "Contact", href: "/contact", current: false }, // Added Contact navigation item
 ] as const;
 

@@ -78,6 +78,7 @@ const RSelect = ({
           className='block text-sm font-medium leading-6 text-gray-700 dark:text-accent/95'
         >
           {label}
+          {required && <span className='ml-2 font-medium text-red-500'>*</span>}
         </label>
       )}
       <div className='bg-white dark:bg-secondary/10 mt-1.5'>
