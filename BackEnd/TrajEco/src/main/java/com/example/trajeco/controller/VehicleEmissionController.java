@@ -18,7 +18,7 @@ import com.example.trajeco.entity.VehicleEmission;
 import com.example.trajeco.util.JwtTokenProvider;
 
 @RestController
-@RequestMapping("/emissions")
+@RequestMapping("/api/emissions")
 public class VehicleEmissionController {
 
     @Autowired
