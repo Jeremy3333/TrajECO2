@@ -26,29 +26,28 @@ type FormData = z.infer<typeof validationSchema>;
 export default function CalculTrajet() {
   const { setTrajetData } = useRouteStore();
   const { push } = useRouter();
-  const searchParams = useSearchParams(); // Hook pour lire les paramètres d'URL
+  const searchParams = useSearchParams(); 
 
-  // Nouveau state pour les valeurs initiales du formulaire
+
   const [initialFormValues, setInitialFormValues] = useState<FormData>({
     pointDepart: "",
     pointArrivee: "",
-    typeTrajet: "terrestre", // Ou une autre valeur par défaut si tu en as une
-    moyenTransport: "voiture", // Ou une autre valeur par défaut
+    typeTrajet: "terrestre",
+    moyenTransport: "voiture", 
   });
 
   // useEffect pour lire les paramètres d'URL et mettre à jour initialFormValues
   useEffect(() => {
-    console.log("useEffect dans CalculTrajetPage est déclenché."); // Nouveau log
-
+    console.log("useEffect dans CalculTrajetPage est déclenché."); 
     const departParam = searchParams.get("depart");
     const arriveeParam = searchParams.get("arrivee");
     const typeTrajetParam = searchParams.get("typeTrajet");
     const openMoyenTransportParam = searchParams.get("openMoyenTransport");
 
-    console.log("Paramètre 'depart' lu de l'URL:", departParam); // Nouveau log
-    console.log("Paramètre 'arrivee' lu de l'URL:", arriveeParam); // Nouveau log
-    console.log("Paramètre 'typeTrajet' lu de l'URL:", typeTrajetParam); // Nouveau log
-    console.log("Paramètre 'openMoyenTransport' lu de l'URL:", openMoyenTransportParam); // Nouveau log
+    console.log("Paramètre 'depart' lu de l'URL:", departParam); 
+    console.log("Paramètre 'arrivee' lu de l'URL:", arriveeParam); 
+    console.log("Paramètre 'typeTrajet' lu de l'URL:", typeTrajetParam); 
+    console.log("Paramètre 'openMoyenTransport' lu de l'URL:", openMoyenTransportParam); 
 
     const newInitialValues: Partial<FormData> = {};
     
@@ -65,14 +64,14 @@ export default function CalculTrajet() {
       }
     }
 
-    console.log("newInitialValues préparées :", newInitialValues); // Nouveau log
+    console.log("newInitialValues préparées :", newInitialValues); 
 
     setInitialFormValues((prevValues) => {
       const finalValues = {
         ...prevValues,
         ...newInitialValues,
       };
-      console.log("Valeurs initiales finales du formulaire (initialFormValues):", finalValues); // Nouveau log
+      console.log("Valeurs initiales finales du formulaire (initialFormValues):", finalValues); 
       return finalValues;
     });
 
@@ -108,7 +107,7 @@ export default function CalculTrajet() {
       const routeData = await getRouteData(
         departCoords as [number, number],
         arriveCoords as [number, number],
-        data.moyenTransport as any // Cast temporaire si TransportMode est plus large que data.moyenTransport
+        data.moyenTransport as any 
       );
       
 
@@ -118,7 +117,6 @@ export default function CalculTrajet() {
         routeData.features.length === 0
       ) {
         console.error("No route data found");
-        // Tu pourrais afficher un message d'erreur à l'utilisateur ici
         return;
       }
 
@@ -138,7 +136,7 @@ export default function CalculTrajet() {
         // Add text versions for display
         distanceText: rawData.distanceText,
         durationText: rawData.durationText,
-        type: data.typeTrajet, // AJOUTE CETTE LIGNE - Enregistre le type de trajet dans le store
+        type: data.typeTrajet, 
       };
       
       // @ts-ignore
@@ -150,7 +148,6 @@ export default function CalculTrajet() {
       }, 100);
     } catch (error) {
       console.error("Error calculating route:", error);
-      // Gérer l'erreur, par exemple, afficher un message à l'utilisateur
     }
   }, [push, setTrajetData, vehicles]);
 
