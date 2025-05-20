@@ -1,5 +1,6 @@
 package com.example.trajeco.entity;
 
+import java.util.Objects;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -46,5 +47,29 @@ public class AddedData {
 
     public void setJsonData(String jsonData) {
         this.jsonData = jsonData;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        AddedData addedData = (AddedData) o;
+        return Objects.equals(id, addedData.id) &&
+               Objects.equals(user, addedData.user) &&
+               Objects.equals(jsonData, addedData.jsonData);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, user, jsonData);
+    }
+
+    @Override
+    public String toString() {
+        return "AddedData{" +
+                "id=" + id +
+                ", user=" + user +
+                ", jsonData='" + jsonData + '\'' +
+                '}';
     }
 }
