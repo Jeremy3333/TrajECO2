@@ -47,7 +47,7 @@ class VehicleEmissionServiceTest {
         // Arrange
         List<VehicleEmission> vehicles = Arrays.asList(
             sampleVehicle,
-            new VehicleEmission("TestCar2", 150.0, "user2")
+            new VehicleEmission("bus", "TestCar2", 150.0, "user2")
         );
         when(repository.findAll()).thenReturn(vehicles);
 

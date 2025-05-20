@@ -5,3 +5,10 @@ export type Trajet = {
     VehicleType?: "Edriving"; // 
     transitMode?: "bus" | "tram" | "train" | "subway" | "rail"; // subway -> metro; rail -> all except bus
 }
+
+export type VehicleEmission = {
+    vehicleName: string;
+    mode: "bicycling" | "bus" | "driving" | "train" | "subway" | "tram" | "walking" |"transit";
+    co2Emission: number;
+    userLogin: string;
+};

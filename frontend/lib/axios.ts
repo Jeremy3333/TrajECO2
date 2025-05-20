@@ -2,7 +2,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 
 const apiClient = axios.create({
-  baseURL: "http://localhost:8080", 
+  baseURL: "http://192.168.75.80:8080/users", 
   withCredentials: false,
   headers: {
     "Content-Type": "application/json",
