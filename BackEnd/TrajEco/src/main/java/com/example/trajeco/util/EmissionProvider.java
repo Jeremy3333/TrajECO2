@@ -1,10 +1,11 @@
 package com.example.trajeco.util;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import com.example.trajeco.entity.VehicleEmission;
 import com.example.trajeco.exception.NotFoundException;
 import com.example.trajeco.repository.VehicleEmissionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 @Component
 public class EmissionProvider {
@@ -63,7 +64,7 @@ public class EmissionProvider {
     }
 
 
-    private double parseTimeToHours(String time) {
+    protected double parseTimeToHours(String time) {
         double timeInHours = 0.0;
         String[] parts = time.split(" ");
         for (int i = 0; i < parts.length; i += 2) {
@@ -81,7 +82,7 @@ public class EmissionProvider {
     }
 
 
-    private double getSpeedFactor(double speed) {
+    protected double getSpeedFactor(double speed) {
         if (speed < 30) return 1.3;
         if (speed < 50) return 1.1;
         if (speed <= 80) return 1.0;
@@ -89,5 +90,14 @@ public class EmissionProvider {
         if (speed <= 130) return 1.4;
         return 1.6;
     }
+
+    
+    /**
+     * Parse time string to hours.
+     * 
+     * @param time string in format "X days Y hours Z min"
+     * @return time in hours
+     */
+    
     //refrence from https://www.researchgate.net/figure/Relationship-of-fuel-consumption-and-CO-2-emissions-with-vehicle-speed_fig1_46444074
 }

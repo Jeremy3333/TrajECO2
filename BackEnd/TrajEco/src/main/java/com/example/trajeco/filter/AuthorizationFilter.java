@@ -1,6 +1,14 @@
 package com.example.trajeco.filter;
 
+import java.io.IOException;
+import java.util.stream.Stream;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
 import com.example.trajeco.util.JwtTokenProvider;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
@@ -8,12 +16,6 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
-
-import java.io.IOException;
-import java.util.stream.Stream;
 
 /**
  * Authorization filter.
@@ -75,7 +77,7 @@ public class AuthorizationFilter extends HttpFilter {
         chain.doFilter(request, response);
     }
 
-    private boolean matchRequest(HttpServletRequest request, String[] urlParts, String[] pattern) {
+    protected boolean matchRequest(HttpServletRequest request, String[] urlParts, String[] pattern) {
         if (!request.getMethod().equalsIgnoreCase(pattern[0])) {
             return false;
         }
