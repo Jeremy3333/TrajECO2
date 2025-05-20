@@ -38,6 +38,7 @@ public class OtpService {
     
     private static final int OTP_EXPIRATION_MINUTES = 5;
     public static final int OTP_RATE_LIMIT_SECONDS = 60;
+    private Random random = new Random();
     
     // Map to track the last time an OTP was sent to a specific email
     private final Map<String, LocalDateTime> lastOtpSentTime = new HashMap<>();
@@ -134,7 +135,6 @@ public class OtpService {
      * @return A 6-digit OTP as a string
      */
     public String generateOtp() {
-        Random random = new Random();
         int otp = 100000 + random.nextInt(900000); // Generates a number between 100000 and 999999
         return String.valueOf(otp);
     }
