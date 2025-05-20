@@ -23,8 +23,11 @@ type RouteGeometry = {
 };
 
 type RouteData = {
+  origin: string; 
+  destination: string; 
   startCoords: [number, number];
   endCoords: [number, number];
+  type: 'terrestre' | 'maritime' | 'aérien';
   transportMode: TransportMode;
   distance: number;
   duration: number;

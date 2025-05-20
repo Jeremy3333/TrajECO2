@@ -1,5 +1,5 @@
+import { VehicleEmission } from '@/types/api';
 import apiClient from '../axios';
-import { TransportMode } from '@/types/common';
 
 // Map frontend transport modes to backend transport modes
 export const transportModeMapping = {
@@ -70,9 +70,9 @@ export async function getGeoCoordinates(address: string) {
 export async function getRouteData(
   startCoords: [number, number] | null,
   endCoords: [number, number] | null,
-  transportMode: TransportMode | null
+  vehicle: VehicleEmission | null,
 ) {
-  if (!startCoords || !endCoords || !transportMode) {
+  if (!startCoords || !endCoords || !vehicle) {
     return null;
   }
 
@@ -81,12 +81,14 @@ export async function getRouteData(
     const point1 = `${startCoords[1]},${startCoords[0]}`; // Convert from [lon, lat] to "lat,lon"
     const point2 = `${endCoords[1]},${endCoords[0]}`;
     
-    // @ts-ignore
-    const mode = transportModeMapping[transportMode] || "driving";
-    // @ts-ignore
-    const vehicleType = vehicleTypeMapping[transportMode] || "car";
-    // @ts-ignore
-    const transitMode = ["bus", "tram", "metro", "train"].includes(transportMode) ? transitModeMapping[transportMode] : null;
+
+    const vehicleType = vehicle.vehicleName || "car";
+   
+    const mode = (vehicle.mode === "train"|| vehicle.mode ===  "subway" || vehicle.mode === "tram"
+      || vehicle.mode ==="bus") ? "transit" : vehicle.mode;
+    console.log("Mode:", mode);
+    
+    const transitMode = vehicle.mode in transitModeMapping ? vehicle.mode : undefined;
 
     const response = await apiClient.post('/map/directions', {
       point1,

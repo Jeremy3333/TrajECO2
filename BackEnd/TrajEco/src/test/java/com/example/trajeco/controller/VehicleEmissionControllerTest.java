@@ -49,13 +49,14 @@ class VehicleEmissionControllerTest {
     private final String validToken = "Bearer valid.token.here";
     private final String userLogin = "testuser";
     private VehicleEmission testEmission;
+    private final String DEFAULT_TRANSPORT_TYPE = "bus";
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         mockMvc = MockMvcBuilders.standaloneSetup(vehicleEmissionController).build();
 
-        testEmission = new VehicleEmission("Test Car", 120.5, userLogin);
+        testEmission = new VehicleEmission(DEFAULT_TRANSPORT_TYPE, "Test Car", 120.5, userLogin);
 
         // Create a mock Claims object
         Claims mockClaims = mock(Claims.class);
@@ -71,7 +72,7 @@ class VehicleEmissionControllerTest {
         // Given
         List<VehicleEmission> emissions = Arrays.asList(
                 testEmission,
-                new VehicleEmission("Test Truck", 250.0, userLogin)
+                new VehicleEmission(DEFAULT_TRANSPORT_TYPE, "Test Truck", 250.0, userLogin)
         );
 
         when(vehicleEmissionService.getAll()).thenReturn(emissions);
@@ -105,7 +106,7 @@ class VehicleEmissionControllerTest {
     void update_WithValidData_ShouldReturnUpdatedEmission() throws Exception {
         // Given
         String vehicleName = "Test Car";
-        VehicleEmission updatedEmission = new VehicleEmission(vehicleName, 110.0, userLogin);
+        VehicleEmission updatedEmission = new VehicleEmission(DEFAULT_TRANSPORT_TYPE, vehicleName, 110.0, userLogin);
 
         when(vehicleEmissionService.update(eq(vehicleName), any(VehicleEmission.class), eq(userLogin)))
                 .thenReturn(updatedEmission);
@@ -124,7 +125,7 @@ class VehicleEmissionControllerTest {
     void update_WithMismatchedVehicleName_ShouldReturnBadRequest() throws Exception {
         // Given
         String urlVehicleName = "Different Car";
-        VehicleEmission updatedEmission = new VehicleEmission("Test Car", 110.0, userLogin);
+        VehicleEmission updatedEmission = new VehicleEmission(DEFAULT_TRANSPORT_TYPE, urlVehicleName, 110.0, userLogin);
 
         // When & Then
         mockMvc.perform(put("/emissions/" + urlVehicleName)
@@ -138,7 +139,7 @@ class VehicleEmissionControllerTest {
     void update_WithUnauthorizedUser_ShouldReturnForbidden() throws Exception {
         // Given
         String vehicleName = "Test Car";
-        VehicleEmission updatedEmission = new VehicleEmission(vehicleName, 110.0, "differentuser");
+        VehicleEmission updatedEmission = new VehicleEmission(DEFAULT_TRANSPORT_TYPE, vehicleName, 110.0, "differentuser");
 
         // Create a mock Claims object
         Claims claims = mock(Claims.class);

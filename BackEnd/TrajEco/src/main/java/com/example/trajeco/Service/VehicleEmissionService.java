@@ -18,6 +18,10 @@ public class VehicleEmissionService {
     }
 
     public VehicleEmission create(VehicleEmission vehicleEmission) {
+        if (repository.existsById(vehicleEmission.getVehicleName())) {
+            throw new IllegalArgumentException("Vehicle already exists");
+        }
+        System.out.println("Creating vehicle emission: " + vehicleEmission);
         return repository.save(vehicleEmission);
     }
 
