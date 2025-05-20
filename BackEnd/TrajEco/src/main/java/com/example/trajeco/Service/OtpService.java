@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -136,20 +135,19 @@ public class OtpService {
      * @return A 6-digit OTP as a string
      */
     /**
-     * Generates a cryptographically secure 6-digit OTP
+     * Generates a secure 6-digit OTP using SecureRandom
      * @return A 6-digit OTP as a string
      */
     public String generateOtp() {
         try {
             SecureRandom secureRandom = SecureRandom.getInstanceStrong();
-            // Generate a random number between 100000 and 999999
+            // Generate a number between 100000 and 999999 (inclusive)
             int otp = 100000 + secureRandom.nextInt(900000);
-            return String.valueOf(otp);
+            return String.format("%06d", otp);
         } catch (NoSuchAlgorithmException e) {
-            // Fallback to less secure random if SecureRandom.getInstanceStrong() fails
-            Random fallbackRandom = new Random();
-            int otp = 100000 + fallbackRandom.nextInt(900000);
-            return String.valueOf(otp);
+            // Fallback to less secure random if strong algorithm is not available
+            SecureRandom fallbackRandom = new SecureRandom();
+            return String.format("%06d", 100000 + fallbackRandom.nextInt(900000));
         }
     }
     
