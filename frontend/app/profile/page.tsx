@@ -81,64 +81,6 @@ export default function ProfilePage() {
     }
   };
 
-  // Gérer la réinitialisation du mot de passe
-  const handlePasswordReset = async () => {
-    if (!profile?.email) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de trouver votre email",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      // Vérifier d'abord si l'email existe et s'il n'y a pas de limitation de taux
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'}/password-reset/reset-request`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: profile.email }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        // Vérifier si c'est un problème de limitation de taux ou d'email incorrect
-        if (data.message && data.message.includes("rate")) {
-          toast({
-            title: "Limitation de taux",
-            description: "Vous avez fait trop de demandes. Veuillez réessayer plus tard.",
-            variant: "destructive",
-          });
-        } else {
-          toast({
-            title: "Erreur",
-            description: data.message || "Erreur lors de la réinitialisation du mot de passe",
-            variant: "destructive",
-          });
-        }
-        return;
-      }
-
-      // Si tout va bien, rediriger vers la page de réinitialisation
-      router.push(`/reset-password?email=${encodeURIComponent(profile.email)}`);
-      
-      toast({
-        title: "Demande envoyée",
-        description: "Un code de réinitialisation a été envoyé à votre adresse email.",
-      });
-    } catch (error: any) {
-      console.error("Erreur lors de la réinitialisation du mot de passe:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de contacter le serveur. Veuillez réessayer plus tard.",
-        variant: "destructive",
-      });
-    }
-  };
-
   if (loading) {
     return (
       <Container className="flex min-h-[70vh] items-center justify-center">
