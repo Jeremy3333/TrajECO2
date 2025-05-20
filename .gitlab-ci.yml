@@ -75,7 +75,7 @@ backend_test:
     - ./ci/setup-mvn-proxy.sh
     - echo "GOOGLE_MAPS_API_KEY=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI" > .env
   script:
-    - mvn test --batch-mode -Dtest=!MapServiceTest
+    - mvn test --batch-mode mvn test -Dtest='!*MapServiceTest'
 
 backend_deploy:
   stage: deploy
@@ -117,7 +117,7 @@ sonarqube-check:
     - ./ci/setup-mvn-proxy.sh
     - echo "GOOGLE_MAPS_API_KEY=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI" > .env
   script: 
-    - mvn verify sonar:sonar -Pcoverage -Dtest=!MapServiceTest
+    - mvn verify sonar:sonar -Pcoverage 
   allow_failure: true
 
 sonarqube-vulnerability-report:
