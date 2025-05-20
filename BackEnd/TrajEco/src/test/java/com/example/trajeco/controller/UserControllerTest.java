@@ -330,5 +330,68 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.success").value(false));
     }
 
+    @Test
+    void updateUser_InternalError_Returns500() throws Exception {
+        loginAndGetToken_Success();
+        when(userService.updateUser(anyString(), any(User.class)))
+                .thenThrow(new RuntimeException("Database error"));
 
+        mockMvc.perform(put("/users/1")
+                        .header("Authorization", "Bearer " + validToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"updated@example.com\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur interne du serveur lors de la mise à jour du profil"));
+    }
+
+    @Test
+    void getUserById_InternalError_Returns500() throws Exception {
+        loginAndGetToken_Success();
+        when(userService.getUserById("1"))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(get("/users/1")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la récupération de l'utilisateur: Database error"));
+    }
+
+    @Test
+    void deleteUser_InternalError_Returns500() throws Exception {
+        loginAndGetToken_Success();
+        doThrow(new RuntimeException("Database error")).when(userService).deleteUser("1");
+
+        mockMvc.perform(delete("/users/1")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la suppression du compte: Database error"));
+    }
+
+    @Test
+    void login_InternalError_Returns500() throws Exception {
+        when(userService.loginWithCredentials(anyString(), anyString()))
+                .thenThrow(new RuntimeException("Unexpected error"));
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"test@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur interne du serveur lors de la connexion"));
+    }
+
+    @Test
+    void loginWithGoogle_InternalError_Returns401() throws Exception {
+        when(userService.loginWithGoogle(anyString()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(get("/users/login/google")
+                        .param("googleToken", "google-oauth-token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la connexion avec Google: Database error"));
+    }
 }
