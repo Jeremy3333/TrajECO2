@@ -29,6 +29,7 @@ public class MapService {
     private final HttpClient httpClient;
     private final String googleMapsApiKey;
     protected final EmissionProvider emissionProvider;
+    private final String NO_STEPS_FOUND_ERROR = "No steps found in the first leg.";
 
     public MapService(EmissionProvider emissionProvider, HttpClient p_httpClient) {
         this.emissionProvider = emissionProvider;
@@ -132,15 +133,17 @@ public class MapService {
         // System.out.println(response.body());
 
         if (!root.has("routes")) { // Check if "routes" key exists
-            System.err.println("No routes found in the response.");
-            throw new IllegalArgumentException("No routes found in the response.");
+            final String NO_ROUTES_FOUND_ERROR = "No routes found in the response.";
+            System.err.println(NO_ROUTES_FOUND_ERROR);
+            throw new IllegalArgumentException(NO_ROUTES_FOUND_ERROR);
         }
         JsonNode routes = root.get("routes");
         int numberOfRoutes = routes.size();
 
         if (numberOfRoutes <= 0) { // Check if there are any routes
-            System.err.println("No legs found in the route.");
-            throw new IllegalArgumentException("No legs found in the route.");
+            final String NO_LEGS_FOUND_ERROR = "No legs found in the route.";
+            System.err.println(NO_LEGS_FOUND_ERROR);
+            throw new IllegalArgumentException(NO_LEGS_FOUND_ERROR);
         }
 
         JsonNode firstRoute = routes.get(0);
@@ -148,32 +151,35 @@ public class MapService {
         System.out.println("Overview polyline: " + overviewPolyline);
 
         if (!firstRoute.has("legs")) { // Check if "legs" key exists
-            System.err.println("No legs found in the first route.");
-            throw new IllegalArgumentException("No legs found in the first route.");
+            final String NO_LEGS_FOUND_ERROR = "No legs found in the first route.";
+            System.err.println(NO_LEGS_FOUND_ERROR);
+            throw new IllegalArgumentException(NO_LEGS_FOUND_ERROR);
         }
 
         JsonNode legs = firstRoute.get("legs");
         System.out.println("Legs: " + legs);
 
         if (legs.isEmpty()) { // Check if there are any legs
-            System.err.println("No steps found in the first leg.");
-            throw new IllegalArgumentException("No steps found in the first leg.");
+            System.err.println(NO_STEPS_FOUND_ERROR);
+            throw new IllegalArgumentException(NO_STEPS_FOUND_ERROR);
         }
 
         JsonNode firstLeg = legs.get(0);
+        var firstLegDistance = firstLeg.get("distance");
+        var firstLegDuration = firstLeg.get("duration");
 
-        if (!firstLeg.has("distance") || !firstLeg.get("distance").has("text") || !firstLeg.has("duration") || !firstLeg.get("duration").has("text")) {
+        if (!firstLeg.has("distance") || !firstLegDistance.has("text") || !firstLeg.has("duration") || !firstLegDuration.has("text")) {
             System.err.println("Distance or duration information is missing in the first leg.");
             throw new IllegalArgumentException("Distance or duration information is missing in the first leg.");
         }
 
-        String distance = firstLeg.get("distance").get("text").asText();
-        String duration = firstLeg.get("duration").get("text").asText();
+        String distance = firstLegDistance.get("text").asText();
+        String duration = firstLegDuration.get("text").asText();
 
         List<directionsResponseDto.StepInfo> stepInfoList = new ArrayList<>();
         if (!firstLeg.has("steps")) {
-            System.err.println("No steps found in the first leg.");
-            throw new IllegalArgumentException("No steps found in the first leg.");
+            System.err.println(NO_STEPS_FOUND_ERROR);
+            throw new IllegalArgumentException(NO_STEPS_FOUND_ERROR);
         }
 
         JsonNode steps = firstLeg.get("steps");

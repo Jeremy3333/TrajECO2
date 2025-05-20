@@ -1,5 +1,7 @@
 package com.example.trajeco.Service;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -133,10 +135,22 @@ public class OtpService {
      * Generates a random 6-digit OTP
      * @return A 6-digit OTP as a string
      */
+    /**
+     * Generates a cryptographically secure 6-digit OTP
+     * @return A 6-digit OTP as a string
+     */
     public String generateOtp() {
-        Random random = new Random();
-        int otp = 100000 + random.nextInt(900000); // Generates a number between 100000 and 999999
-        return String.valueOf(otp);
+        try {
+            SecureRandom secureRandom = SecureRandom.getInstanceStrong();
+            // Generate a random number between 100000 and 999999
+            int otp = 100000 + secureRandom.nextInt(900000);
+            return String.valueOf(otp);
+        } catch (NoSuchAlgorithmException e) {
+            // Fallback to less secure random if SecureRandom.getInstanceStrong() fails
+            Random fallbackRandom = new Random();
+            int otp = 100000 + fallbackRandom.nextInt(900000);
+            return String.valueOf(otp);
+        }
     }
     
     /**
