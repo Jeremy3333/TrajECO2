@@ -1,10 +1,11 @@
 package com.example.trajeco.Service;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -133,10 +134,21 @@ public class OtpService {
      * Generates a random 6-digit OTP
      * @return A 6-digit OTP as a string
      */
+    /**
+     * Generates a secure 6-digit OTP using SecureRandom
+     * @return A 6-digit OTP as a string
+     */
     public String generateOtp() {
-        Random random = new Random();
-        int otp = 100000 + random.nextInt(900000); // Generates a number between 100000 and 999999
-        return String.valueOf(otp);
+        try {
+            SecureRandom secureRandom = SecureRandom.getInstanceStrong();
+            // Generate a number between 100000 and 999999 (inclusive)
+            int otp = 100000 + secureRandom.nextInt(900000);
+            return String.format("%06d", otp);
+        } catch (NoSuchAlgorithmException e) {
+            // Fallback to less secure random if strong algorithm is not available
+            SecureRandom fallbackRandom = new SecureRandom();
+            return String.format("%06d", 100000 + fallbackRandom.nextInt(900000));
+        }
     }
     
     /**

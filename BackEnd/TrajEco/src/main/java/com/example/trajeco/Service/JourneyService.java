@@ -13,6 +13,9 @@ import com.example.trajeco.util.JwtTokenProvider;
 @Service
 public class JourneyService {
 
+    private final String LOGIN_TOKEN_MISMATCH_ERROR = "User login does not match the token.";
+    private final String JOUNREY_NOTFOUND = "Journey not found";
+
     @Autowired
     private JourneyRepository journeyRepository;
     @Autowired
@@ -22,7 +25,7 @@ public class JourneyService {
     public Journey createJourney(Journey journey, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
         if(!login.equals(journey.getUser().getLogin())) {
-            throw new IllegalArgumentException("User login does not match the token.");
+            throw new IllegalArgumentException(LOGIN_TOKEN_MISMATCH_ERROR);
         }
         return journeyRepository.save(journey);
     }
@@ -39,7 +42,7 @@ public class JourneyService {
         String login = jwtTokenProvider.getLoginFromToken(token);
         Boolean equal = login.equals(userLogin);
         if(!equal){
-            throw new IllegalArgumentException("User login does not match the token.");
+            throw new IllegalArgumentException(LOGIN_TOKEN_MISMATCH_ERROR);
         }
         System.out.println("User login matches the token.");
         List<Journey> j = journeyRepository.findByUserLogin(userLogin);
@@ -50,9 +53,9 @@ public class JourneyService {
     public JournyResponseDTO getJourneyById(Long id, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
         Journey journey = journeyRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Journey not found."));
+                .orElseThrow(() -> new IllegalArgumentException(JOUNREY_NOTFOUND));
         if(!login.equals(journey.getUser().getLogin())){
-            throw new IllegalArgumentException("User login does not match the token.");
+            throw new IllegalArgumentException(LOGIN_TOKEN_MISMATCH_ERROR);
         }
         return new JournyResponseDTO(journey);
     }
@@ -60,9 +63,9 @@ public class JourneyService {
     // Update a journey
     public JournyResponseDTO updateJourney(Long id, Journey updatedJourney, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
-        Journey existingJourney = journeyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Journey not found."));
+        Journey existingJourney = journeyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(JOUNREY_NOTFOUND));
         if(!login.equals(existingJourney.getUser().getLogin())){
-            throw new IllegalArgumentException("User login does not match the token.");
+            throw new IllegalArgumentException(LOGIN_TOKEN_MISMATCH_ERROR);
         }
         existingJourney.setDeparturePoint(updatedJourney.getDeparturePoint());
         existingJourney.setArrivalPoint(updatedJourney.getArrivalPoint());
@@ -76,12 +79,12 @@ public class JourneyService {
     // Delete a journey
     public void deleteJourney(Long id, String token) {
         String login = jwtTokenProvider.getLoginFromToken(token);
-        Journey journey = journeyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Journey not found."));
+        Journey journey = journeyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(JOUNREY_NOTFOUND));
         if(!login.equals(journey.getUser().getLogin())) {
-            throw new IllegalArgumentException("User login does not match the token.");
+            throw new IllegalArgumentException(LOGIN_TOKEN_MISMATCH_ERROR);
         }
         if (!journeyRepository.existsById(id)) {
-            throw new IllegalArgumentException("Journey not found.");
+            throw new IllegalArgumentException(JOUNREY_NOTFOUND);
         }
         journeyRepository.deleteById(id);
     }
