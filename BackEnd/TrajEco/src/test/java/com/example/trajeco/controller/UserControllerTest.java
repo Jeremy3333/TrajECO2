@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import org.mockito.MockitoAnnotations;
@@ -177,4 +178,157 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
     }
+
+    @Test
+    void createUser_InvalidData_ReturnsBadRequest() throws Exception {
+        when(userService.createUser(any(User.class)))
+                .thenThrow(new IllegalArgumentException("Email already exists"));
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"invalid@example.com\",\"password\":\"short\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la création du compte: Email already exists"));
+    }
+
+    @Test
+    void createUser_InternalError_Returns500() throws Exception {
+        when(userService.createUser(any(User.class)))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"test@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur interne du serveur. Veuillez réessayer plus tard."));
+    }
+
+    @Test
+    void getAllUsers_InternalError_Returns500() throws Exception {
+        loginAndGetToken_Success(); // Ensure valid token
+        when(userService.getAllUsers()).thenThrow(new RuntimeException("Database error"));
+
+        mockMvc.perform(get("/users")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la récupération des utilisateurs: Database error"));
+    }
+
+    @Test
+    void getUserById_NotFound_Returns404() throws Exception {
+        loginAndGetToken_Success();
+        when(userService.getUserById("nonexistent"))
+                .thenThrow(new IllegalArgumentException("User not found"));
+
+        mockMvc.perform(get("/users/nonexistent")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Utilisateur non trouvé: User not found"));
+    }
+
+    @Test
+    void updateUser_NotFound_Returns400() throws Exception {
+        loginAndGetToken_Success();
+        when(userService.updateUser(anyString(), any(User.class)))
+                .thenThrow(new IllegalArgumentException("User not found"));
+
+        mockMvc.perform(put("/users/nonexistent")
+                        .header("Authorization", "Bearer " + validToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"updated@example.com\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la mise à jour du profil: User not found"));
+    }
+
+    @Test
+    void deleteUser_NotFound_Returns404() throws Exception {
+        loginAndGetToken_Success();
+        doThrow(new IllegalArgumentException("User not found")).when(userService).deleteUser("nonexistent");
+
+        mockMvc.perform(delete("/users/nonexistent")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Utilisateur non trouvé: User not found"));
+    }
+
+    @Test
+    void login_EmailNotVerified_Returns401WithMessage() throws Exception {
+        when(userService.loginWithCredentials(anyString(), anyString()))
+                .thenThrow(new IllegalArgumentException("Email not verified"));
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"unverified@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Email non vérifié. Un nouveau code de vérification a été envoyé à votre adresse email."));
+    }
+
+    @Test
+    void login_InvalidCredentials_Returns401() throws Exception {
+        when(userService.loginWithCredentials(anyString(), anyString()))
+                .thenThrow(new IllegalArgumentException("Invalid login or password"));
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"wrong@example.com\",\"password\":\"wrongpass\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Identifiant ou mot de passe incorrect."));
+    }
+
+    @Test
+    void login_RateLimited_Returns429() throws Exception {
+        when(userService.loginWithCredentials(anyString(), anyString()))
+                .thenThrow(new IllegalArgumentException("Too many attempts, rate limited"));
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"test@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Trop de tentatives. Veuillez réessayer dans quelques minutes."));
+    }
+
+    @Test
+    void loginWithGoogle_InvalidToken_Returns401() throws Exception {
+        when(userService.loginWithGoogle(anyString()))
+                .thenThrow(new IllegalArgumentException("Invalid Google token"));
+
+        mockMvc.perform(get("/users/login/google")
+                        .param("googleToken", "invalid-token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la connexion avec Google: Invalid Google token"));
+    }
+
+    @Test
+    void logout_InternalError_Returns500() throws Exception {
+        loginAndGetToken_Success();
+        doThrow(new RuntimeException("Logout failed")).when(userService).logout();
+
+        mockMvc.perform(post("/users/logout")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Erreur lors de la déconnexion: Logout failed"));
+    }
+
+    @Test
+    void handleException_Returns500() throws Exception {
+        when(userService.getAllUsers()).thenThrow(new RuntimeException("Unexpected error"));
+
+        mockMvc.perform(get("/users")
+                        .header("Authorization", "Bearer " + validToken))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+
 }
