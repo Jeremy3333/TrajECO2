@@ -75,7 +75,7 @@ backend_test:
     - ./ci/setup-mvn-proxy.sh
     - echo "GOOGLE_MAPS_API_KEY=AIzaSyBTGqHdGaccfvCu0egNs3vrzm0pBtho1NI" > .env
   script:
-    - mvn test --batch-mode mvn test -Dtest='!*MapServiceTest'
+    - mvn test --batch-mode
 
 backend_deploy:
   stage: deploy
